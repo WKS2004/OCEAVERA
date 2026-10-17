@@ -15,6 +15,10 @@
 !/data/interim/obis/*/.gitkeep
 /data/processed/**
 !/data/processed/.gitkeep
+/outputs/model_development/heldout_predictions.parquet
+
+# Generated fitted pipelines are reproducible local artifacts; keep metadata and reports reviewable.
+/models/oceavera/*.joblib
 
 # Python and notebook working files.
 **/__pycache__/

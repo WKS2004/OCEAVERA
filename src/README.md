@@ -25,17 +25,17 @@ repository does not store a Python environment.
 
 Script 12 uses scikit-learn and joblib to construct and serialize six
 **unfitted** preprocessing templates. SciPy, Narwhals and threadpoolctl are
-pinned as scikit-learn runtime dependencies. No classifier or project-data
-transformer is fitted in this stage; the future classifier stack remains open.
+pinned as scikit-learn runtime dependencies. Script 12 produces an unfitted
+feature-preparation handoff. The current model stage reads the accepted
+processed dataset and fits its own preprocessing within training.
 
 ## Script run order
 
-The numeric prefixes show the pipeline order through the final candidate
-analysis. EDA follows Script 10 as a read-only stage on the saved candidate; it
-does not rebuild or alter a dataset. Script 12 follows EDA to create a
-provisional modelling view, spatial partitions and unfitted preprocessing
-templates. It does not train classifiers. The OBIS and Bio-ORACLE collection
-paths can be prepared separately; the integration step needs both cleaned inputs.
+The numeric prefixes show the pipeline order. After the feature-preparation
+handoff, Script 13 trains and selects a model using the accepted processed
+dataset. Script 14 evaluates the locked selection on the holdout. The OBIS
+and Bio-ORACLE collection paths can be prepared separately; integration needs
+both cleaned inputs.
 
 1. [`01_obis_occurrences.py`](data_collection/01_obis_occurrences.py) — download the OBIS occurrence pages.
 2. [`02_obis_json_to_csv.py`](data_collection/02_obis_json_to_csv.py) — convert a complete OBIS JSON run to CSV.
@@ -49,6 +49,8 @@ paths can be prepared separately; the integration step needs both cleaned inputs
 10. [10_construct_pseudo_absences.py](data_preparation/10_construct_pseudo_absences.py) — preserve every Policy B observation, add a distinct matched marine background row per observation and publish a long-format candidate table.
 11. [11_explore_presence_background_data.py](data_preparation/11_explore_presence_background_data.py) — read-only Sections A–F EDA of the full candidate and preliminary eligible subset.
 12. [12_feature_engineering_and_preprocessing.py](data_preparation/12_feature_engineering_and_preprocessing.py) — create the deduplicated modelling candidate view, 0.5-degree spatial splits, train-only feature screen, engineered variables and unfitted preprocessing templates.
+13. [`13_train_and_validate_models.py`](model_development/13_train_and_validate_models.py) — assign grouped partitions, train one pipeline per model and lock the validation selection.
+14. [`14_evaluate_models.py`](model_development/14_evaluate_models.py) — evaluate the selected pipeline on the holdout and write metrics, diagnostic plots and interpretation.
 
 **Current method:** the standard-library [`01_obis_occurrences.py`](data_collection/01_obis_occurrences.py)
 downloads the complete paginated Area 230 response from the OBIS API. It
@@ -342,7 +344,30 @@ The derived GeoParquet and feature-support tables belong under
 `data/interim/model_preparation/`; the summary, report and feature decision
 log are linked from the [D-058 execution record](../docs/records/2026-10-16-feature-preprocessing-report.md).
 
-Progress and concise results are printed to the console. Detailed machine-readable evidence stays in docs/records/. Optional path overrides and Script 08's read-only preflight remain available:
+### Scripts 13 and 14 — model training, validation and evaluation
+
+Run these commands from the repository root in the existing `OCEAVERA` Conda
+environment after the processed dataset is available:
+
+```text
+python src/model_development/13_train_and_validate_models.py
+python src/model_development/14_evaluate_models.py
+```
+
+Script 13 checks the processed input and assigns fresh partitions using the
+original presence raster cell and its matched backgrounds as one group.
+Predictors are selected explicitly and exclude depth and depth-derived fields.
+A single capability check precedes fitting and selects a supported GPU
+path or CPU fallback. The script saves separate fitted pipelines, validation
+metrics and a training manifest with the locked selection.
+
+Script 14 checks the saved input, split and selected pipeline before scoring
+the held-out partition. It writes metrics, local predictions and interpretation
+evidence. The comparison concerns observed presence and sampled marine
+background within the accepted data. See [D-061](../docs/records/2026-10-17-decision-model-training-and-evaluation.md)
+and the [run report](../docs/records/2026-10-17-model-training-and-evaluation-report.md).
+
+Optional path overrides and Script 08's read-only preflight remain available:
 
 ```bash
 python src/data_preparation/08_integrate_spatiotemporal_data.py --help

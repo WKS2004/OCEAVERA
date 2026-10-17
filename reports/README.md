@@ -11,6 +11,10 @@ environment and package versions traceable. Declare third-party Python
 packages in the root [`requirements.txt`](../requirements.txt) and follow the
 [contributor dependency policy](../CONTRIBUTING.md#python-dependencies).
 
+## Model training and evaluation evidence
+
+The [D-061 run report](../docs/records/2026-10-17-model-training-and-evaluation-report.md) links the model comparison, held-out evaluation, diagnostic figure and interpretation. The numbered scripts generate validation metrics and evaluation reports under `reports/model_development/`. Scores compare observed records with sampled backgrounds. The [D-059 comparison](../docs/records/2026-10-16-model-comparison-report.md) remains as historical evidence.
+
 The final group submission requires a three-minute YouTube demo and a report with notebook/code, dataset/data dictionary, decision logs and model comparison. Keep final artefact versions consistent. Each member also owes an individual one-A4 Personal Learning Journey; the [member plan](../docs/project/member-responsibilities.md) records proposed duties separately from actual contribution evidence.
 
 ## Member responsibilities

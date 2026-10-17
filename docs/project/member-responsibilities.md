@@ -27,6 +27,8 @@ No member has only documentation, coordination, presentation or administrative d
 
 Species, marine boundary, final features, sampling, preprocessing, candidate methods, leakage controls, validation, comparison, interpretation, limitations, final model and output review remain shared decisions. The [common guide](member-contributions/shared-responsibilities-and-evidence.md#shared-technical-responsibilities) preserves all nine participation areas and thirteen shared decisions from the proposal. Primary ownership does not confer exclusive decision authority.
 
+For the [D-061 model run](../records/2026-10-17-decision-model-training-and-evaluation.md), the requested roles are baseline modelling for Sanuda and Ushan, candidate training for Adithya and Wanshaja, and validation and evaluation for Wanshaja. The matrix below records the wider proposal allocation. Actual contributions and human review are evidenced separately.
+
 ## Complete pipeline responsibility matrix
 
 The fifteen rows below preserve both proposal tables in Member 1–4 order. Each detailed member file includes its corresponding column for practical reference.

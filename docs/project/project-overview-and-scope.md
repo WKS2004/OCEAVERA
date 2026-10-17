@@ -14,11 +14,11 @@ OCEAVERA is the proposed marine machine-learning workstream associated with BLUE
 
 ## 2. Problem context
 
-Marine species occurrence varies with environmental conditions. The group proposes combining historical occurrence observations with marine environmental data to investigate spatial patterns for a selected species.
+Marine species occurrence varies with environmental conditions. OCEAVERA combines historical occurrence observations with marine environmental data to investigate horizontal spatial patterns for the eligible marine taxa.
 
 **Proposed research question**
 
-Given the marine environmental conditions at a location, can historical observations support an estimate of that location's relative suitability for a selected marine species?
+Given the marine environmental conditions at a longitude and latitude, can historical observations support an estimate of that location's relative suitability for an eligible marine taxon?
 
 ## 3. Decision context
 
@@ -35,8 +35,8 @@ The secondary lens does not create a second ML task in the current scope.
 
 ### Included
 
-- Choose one focal species, or a small number only when data and scope justify it.
-- Define a manageable marine study area; Sri Lanka is the initial preference, but no exact modelling boundary is set. OBIS Area 230 is finalised for biological collection under [D-034](decision-register.md). The current API JSON and CSV collection method follows [D-036](decision-register.md); it does not make Area 230 the final modelling domain or the exact EEZ polygon.
+- Retain the 441 eligible taxa as the starting population and assess spatial evaluation support for each taxon. See [D-060](../records/2026-10-17-decision-horizontal-multitaxon-preparation.md).
+- Longitude and latitude define the intended output. [D-061](../records/2026-10-17-decision-model-training-and-evaluation.md) uses the accepted processed dataset and excludes depth from training predictors. The full Sri Lankan marine domain is the intended scope for a future background redraw under D-060. OBIS Area 230 remains the biological collection scope under [D-034](decision-register.md).
 - Assess OBIS species occurrences and candidate Bio-ORACLE environmental layers.
 - Construct a spatially integrated dataset and justify its target and background or pseudo-absence design.
 - Establish a simple baseline and compare it with at least three alternative methods.

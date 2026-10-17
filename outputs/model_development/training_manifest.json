@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "dataset": {
+    "path": "data/processed/modeling_dataset.parquet",
+    "sha256": "a7fceef9b925eda28bfc6ca9d3e00ddbe9a554aca2617ee31b1dfe0e3c47c148",
+    "rows": 2308,
+    "taxa": 441
+  },
+  "split": {
+    "path": "outputs/model_development/split_membership.csv",
+    "sha256": "3e3f819d481a59fbe10dec2a31dec4cd0233e615506d39029949a6f323b56fdf",
+    "partitions": {
+      "test": {
+        "rows": 346,
+        "presences": 173,
+        "backgrounds": 173,
+        "groups": 39,
+        "taxa": 121,
+        "rows_with_train_known_taxa": 236
+      },
+      "train": {
+        "rows": 1612,
+        "presences": 806,
+        "backgrounds": 806,
+        "groups": 178,
+        "taxa": 356,
+        "rows_with_train_known_taxa": 1612
+      },
+      "validation": {
+        "rows": 350,
+        "presences": 175,
+        "backgrounds": 175,
+        "groups": 39,
+        "taxa": 110,
+        "rows_with_train_known_taxa": 274
+      }
+    },
+    "method": "grouped draw by observed-presence raster cell and existing pair",
+    "cross_partition_cells": 0,
+    "cross_partition_pairs": 0
+  },
+  "features": {
+    "numeric": [
+      "bio_oracle__thetao_mean__depthsurf",
+      "bio_oracle__so_mean__depthsurf",
+      "bio_oracle__o2_mean__depthsurf",
+      "bio_oracle__chl_mean__depthsurf",
+      "bio_oracle__ph_mean__depthsurf",
+      "eng_temperature_salinity_interaction",
+      "bio_oracle__no3_mean__depthsurf",
+      "bio_oracle__po4_mean__depthsurf"
+    ],
+    "categorical": [
+      "target_taxon_key"
+    ]
+  },
+  "seed": 20261017,
+  "target": "presence_background_label",
+  "device": {
+    "selected": "cpu",
+    "gpu_probe": "Optional XGBoost backend unavailable (ModuleNotFoundError: No module named 'xgboost')",
+    "visible_gpus": [
+      "NVIDIA GeForce RTX 2050"
+    ]
+  },
+  "environment": {
+    "python": "3.14.8",
+    "scikit_learn": "1.9.1",
+    "joblib": "1.5.3",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6"
+  },
+  "selection": "Maximise train-known-taxon validation ROC-AUC, then minimise Brier score",
+  "winner": "boosted_trees",
+  "models": {
+    "prior": {
+      "path": "models/oceavera/prior.joblib",
+      "sha256": "f81bf6eb25754492f444849fbc95414f0adf11f9c98dd185f7c816935e6e5f0a",
+      "bytes": 581,
+      "role": "baseline",
+      "backend": "cpu",
+      "estimator": "DummyClassifier",
+      "validation": {
+        "rows": 350,
+        "roc_auc": 0.5,
+        "average_precision": 0.5,
+        "brier": 0.25
+      },
+      "train_known_taxa_validation": {
+        "rows": 274,
+        "roc_auc": 0.5,
+        "average_precision": 0.5,
+        "brier": 0.25
+      },
+      "fit_and_validation_seconds": 0.035
+    },
+    "logistic": {
+      "path": "models/oceavera/logistic.joblib",
+      "sha256": "f639eb4e07bc7803078f21c15751f6eec8d9e8f4767c26ee41d8cbae06ca7c5e",
+      "bytes": 6469,
+      "role": "baseline",
+      "backend": "cpu",
+      "estimator": "LogisticRegression",
+      "validation": {
+        "rows": 350,
+        "roc_auc": 0.8580571428571429,
+        "average_precision": 0.7779330041064949,
+        "brier": 0.1625389116250528
+      },
+      "train_known_taxa_validation": {
+        "rows": 274,
+        "roc_auc": 0.8484735468059034,
+        "average_precision": 0.7533761142227813,
+        "brier": 0.16054444496677922
+      },
+      "fit_and_validation_seconds": 0.068
+    },
+    "random_forest": {
+      "path": "models/oceavera/random_forest.joblib",
+      "sha256": "212c7a591816b368de2c2d923922dac842ebc7ef6d8eb5e03ef86c380ba82f07",
+      "bytes": 213993,
+      "role": "candidate",
+      "backend": "cpu",
+      "estimator": "RandomForestClassifier",
+      "validation": {
+        "rows": 350,
+        "roc_auc": 0.9621714285714287,
+        "average_precision": 0.95671068419843,
+        "brier": 0.08856552234525673
+      },
+      "train_known_taxa_validation": {
+        "rows": 274,
+        "roc_auc": 0.9596941765677447,
+        "average_precision": 0.9549565150989846,
+        "brier": 0.08880439955351072
+      },
+      "fit_and_validation_seconds": 0.909
+    },
+    "boosted_trees": {
+      "path": "models/oceavera/boosted_trees.joblib",
+      "sha256": "a22bd8adaee4abba4d5cc1907d73b1be0abd33470e2d52ea1f0c8beeebfd5923",
+      "bytes": 114180,
+      "role": "candidate",
+      "backend": "cpu",
+      "estimator": "HistGradientBoostingClassifier",
+      "validation": {
+        "rows": 350,
+        "roc_auc": 0.9842448979591838,
+        "average_precision": 0.9660947180634989,
+        "brier": 0.03736751710525233
+      },
+      "train_known_taxa_validation": {
+        "rows": 274,
+        "roc_auc": 0.9809526346635409,
+        "average_precision": 0.9600585554259213,
+        "brier": 0.0430239269142778
+      },
+      "fit_and_validation_seconds": 1.299
+    },
+    "rbf_svm": {
+      "path": "models/oceavera/rbf_svm.joblib",
+      "sha256": "f7286b9aa84294af3a6e3008565fa0cdaaa5cf997df4cf6993078001683da7de",
+      "bytes": 103836,
+      "role": "candidate",
+      "backend": "cpu",
+      "estimator": "CalibratedClassifierCV",
+      "validation": {
+        "rows": 350,
+        "roc_auc": 0.979395918367347,
+        "average_precision": 0.9695231139284901,
+        "brier": 0.04756255609599744
+      },
+      "train_known_taxa_validation": {
+        "rows": 274,
+        "roc_auc": 0.9744259150727262,
+        "average_precision": 0.9601555946729697,
+        "brier": 0.05123971634919518
+      },
+      "fit_and_validation_seconds": 1.115
+    }
+  }
+}
