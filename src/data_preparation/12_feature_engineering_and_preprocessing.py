@@ -40,7 +40,8 @@ FEATURE_SET_MANIFEST = OUT / "feature_set_manifest.json"
 SEED = 20261016
 BLOCK_DEGREES = 0.5
 OPTIONAL_MIN_TRAINING_COVERAGE = 0.80
-EXPECTED_SOURCE_SHA256 = "234177bf3641856cdd10b425f2da957a27210f876d31092ba715a53cee7a429f"
+CANDIDATE_COLUMNS = 527
+ENVIRONMENT_COLUMNS = 382
 
 TARGET = "presence_background_label"
 TAXON = "target_taxon_key"
@@ -89,7 +90,24 @@ def numeric(df: pd.DataFrame, col: str) -> pd.Series:
     return pd.to_numeric(df[col], errors="coerce").replace([np.inf, -np.inf], np.nan)
 
 
-def validate_source(df: gpd.GeoDataFrame) -> list[str]:
+def construction_evidence(report: Path | None = None) -> dict:
+    """Return the candidate-table counts and hash recorded by Script 10.
+
+    The accepted source is identified by the SHA-256, row and class counts
+    that Script 10 wrote with it, not by one frozen snapshot size.
+    """
+    report_data = json.loads((report or CONSTRUCTION_REPORT).read_text(encoding="utf-8"))
+    output = report_data.get("output") or {}
+    eligibility = report_data.get("species_level_eligibility") or {}
+    evidence = {key: output.get(key) for key in ("rows", "positive_rows", "background_rows", "sha256")}
+    evidence["eligible_rows"] = eligibility.get("eligible_rows")
+    counts = ("rows", "positive_rows", "background_rows", "eligible_rows")
+    if not all(isinstance(evidence[key], int) and evidence[key] >= 0 for key in counts) or not evidence["sha256"]:
+        raise ValueError(f"Script 10 construction report lacks usable output counts or hash: {evidence}")
+    return evidence
+
+
+def validate_source(df: gpd.GeoDataFrame, evidence: dict | None = None) -> list[str]:
     expected = [TARGET, TAXON, PERIOD, GRID, CENTER_LAT, CENTER_LON,
                 "sample_id", "integration_source_row", "paired_presence_source_row",
                 "eligible_species_level_ml", "ml_eligibility_reason", "sample_type", *CORE]
@@ -97,8 +115,13 @@ def validate_source(df: gpd.GeoDataFrame) -> list[str]:
     if missing:
         raise ValueError(f"Required input columns missing: {sorted(missing)}")
     environmental = sorted(c for c in df.columns if c.startswith("bio_oracle__"))
-    if df.shape != (4706, 527) or len(environmental) != 382:
-        raise ValueError(f"Unexpected accepted input schema: {df.shape}, env={len(environmental)}")
+    evidence = construction_evidence() if evidence is None else evidence
+    expected_shape = (evidence["rows"], CANDIDATE_COLUMNS)
+    if df.shape != expected_shape or len(environmental) != ENVIRONMENT_COLUMNS:
+        raise ValueError(
+            f"Unexpected accepted input schema: {df.shape}, env={len(environmental)}; "
+            f"Script 10 recorded {expected_shape}, env={ENVIRONMENT_COLUMNS}"
+        )
     nonnumeric = [column for column in environmental
                   if not pd.api.types.is_numeric_dtype(df[column].dtype)]
     if nonnumeric:
@@ -107,7 +130,8 @@ def validate_source(df: gpd.GeoDataFrame) -> list[str]:
         raise ValueError("Only EPSG:4326 source accepted")
     if not df.geometry.notna().all() or not df.geometry.is_valid.all() or not df.geometry.geom_type.eq("Point").all():
         raise ValueError("Input has missing/invalid/non-Point geometries")
-    if not df["sample_id"].is_unique or df[TARGET].value_counts().to_dict() != {1: 2353, 0: 2353}:
+    if not df["sample_id"].is_unique or df[TARGET].value_counts().to_dict() != {
+            1: evidence["positive_rows"], 0: evidence["background_rows"]}:
         raise ValueError("Incorrect source ID uniqueness or binary labels")
     if df.loc[df[TARGET].eq(0), "integration_source_row"].notna().any():
         raise ValueError("Synthetic backgrounds must not inherit source observation IDs")
@@ -169,16 +193,24 @@ def audit_quarantines(
             "all_quarantined_values_null": True, "checks": audits}
 
 
-def build_eligible_pairs(df: gpd.GeoDataFrame) -> tuple[gpd.GeoDataFrame, dict]:
+def build_eligible_pairs(
+    df: gpd.GeoDataFrame, expected_eligible: int | None = None,
+) -> tuple[gpd.GeoDataFrame, dict]:
     """Keep one source representative per taxon/cell/period and its background.
 
-    All 4,706 original rows stay frozen in SOURCE. The representatives are a
+    All original rows stay frozen in SOURCE. The representatives are a
     derived modelling view only, not deletion of ecological records.
     """
     eligible = df.loc[df["eligible_species_level_ml"].fillna(False).astype(bool)].copy()
     positive = eligible.loc[eligible[TARGET].eq(1)].copy()
     background = eligible.loc[eligible[TARGET].eq(0)].copy()
-    assert len(positive) == len(background) == 1729, "Unexpected preliminary eligible cohort"
+    if expected_eligible is None:
+        expected_eligible = construction_evidence()["eligible_rows"]
+    if not len(positive) == len(background) == expected_eligible:
+        raise ValueError(
+            f"Unexpected preliminary eligible cohort: {len(positive):,} positives and "
+            f"{len(background):,} backgrounds; Script 10 recorded {expected_eligible:,}"
+        )
     positive["integration_source_row"] = numeric(positive, "integration_source_row")
     if positive["integration_source_row"].isna().any():
         raise ValueError("Eligible positive lost its source row identity")
@@ -458,16 +490,20 @@ def support_table(df: gpd.GeoDataFrame) -> pd.DataFrame:
 def run() -> dict:
     if not SOURCE.is_file():
         raise FileNotFoundError(SOURCE)
+    evidence = construction_evidence()
     original_hash = checksum(SOURCE)
-    if original_hash != EXPECTED_SOURCE_SHA256:
-        raise ValueError("Source input is NOT the frozen accepted D-056 dataset")
+    if original_hash != evidence["sha256"]:
+        raise ValueError(
+            f"Source input SHA-256 {original_hash} differs from the {evidence['sha256']} "
+            "recorded by Script 10 for the accepted D-056 dataset"
+        )
     data = gpd.read_parquet(SOURCE)
-    source_features = validate_source(data)
+    source_features = validate_source(data, evidence)
     quarantine_map = load_quarantine_map()
     quarantine_reasons = load_quarantine_reasons()
     quarantine_report = audit_quarantines(data, quarantine_map, quarantine_reasons)
     # Phase 1: eligibility + one source record per taxon/grid/period.
-    candidates, population_report = build_eligible_pairs(data)
+    candidates, population_report = build_eligible_pairs(data, evidence["eligible_rows"])
     # Phase 4 is deterministic and may be computed before splitting, as it learns nothing.
     candidates = add_engineered_features(candidates)
     # Phase 2: spatial blocks and three-way holdouts.

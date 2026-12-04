@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -114,6 +116,58 @@ class FeaturePreparationTests(unittest.TestCase):
         self.assertEqual(len(table), 4)
         self.assertIn("spatial_evaluation_supported_provisionally", table.columns)
 
+
+
+def write_construction_report(folder: Path, rows: int, eligible: int) -> Path:
+    path = folder / "construction.json"
+    path.write_text(json.dumps({
+        "output": {"rows": rows, "positive_rows": rows // 2, "background_rows": rows // 2,
+                   "sha256": "a" * 64},
+        "species_level_eligibility": {"eligible_rows": eligible},
+    }), encoding="utf-8")
+    return path
+
+
+class SourceCountGuardTests(unittest.TestCase):
+    """Script 12 follows Script 10's recorded counts, not one snapshot size."""
+
+    def candidate_frame(self) -> gpd.GeoDataFrame:
+        frame = synthetic_frame()
+        frame["eligible_species_level_ml"] = True
+        frame["ml_eligibility_reason"] = "preliminary_species_core_eligible"
+        frame["sample_type"] = np.where(frame[step12.TARGET].eq(1), "observed_presence", "sampled_background")
+        environmental = [c for c in frame.columns if c.startswith("bio_oracle__")]
+        extra = {f"bio_oracle__synthetic_{i}__depthsurf": 1.0
+                 for i in range(step12.ENVIRONMENT_COLUMNS - len(environmental))}
+        frame = pd.concat([frame, pd.DataFrame(extra, index=frame.index)], axis=1)
+        padding = {f"source_field_{i}": "x" for i in range(step12.CANDIDATE_COLUMNS - frame.shape[1])}
+        frame = pd.concat([frame, pd.DataFrame(padding, index=frame.index)], axis=1)
+        return gpd.GeoDataFrame(frame, geometry="geometry", crs="EPSG:4326")
+
+    def test_matching_source_of_a_new_size_is_accepted(self) -> None:
+        frame = self.candidate_frame()
+        with tempfile.TemporaryDirectory() as directory:
+            evidence = step12.construction_evidence(write_construction_report(Path(directory), 40, 20))
+        self.assertEqual(frame.shape, (40, step12.CANDIDATE_COLUMNS))
+        self.assertEqual(len(step12.validate_source(frame, evidence)), step12.ENVIRONMENT_COLUMNS)
+
+    def test_row_count_mismatch_is_rejected(self) -> None:
+        frame = self.candidate_frame()
+        with tempfile.TemporaryDirectory() as directory:
+            evidence = step12.construction_evidence(write_construction_report(Path(directory), 4706, 1729))
+        with self.assertRaisesRegex(ValueError, "Script 10 recorded"):
+            step12.validate_source(frame, evidence)
+
+    def test_eligible_cohort_mismatch_is_rejected(self) -> None:
+        with self.assertRaisesRegex(ValueError, "Script 10 recorded 1,729"):
+            step12.build_eligible_pairs(self.candidate_frame(), 1729)
+
+    def test_report_without_usable_counts_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "construction.json"
+            path.write_text(json.dumps({"output": {"rows": 40}}), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                step12.construction_evidence(path)
 
 if __name__ == "__main__":
     unittest.main()

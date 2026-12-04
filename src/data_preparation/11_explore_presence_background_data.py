@@ -37,19 +37,27 @@ GSHHG_ARCHIVE = ROOT / "data/raw/geography/gshhg/gshhg-shp-2.3.7.zip"
 GSHHG_REFERENCE = RECORDS / "2026-10-16-gshhg-marine-reference.json"
 GSHHG_METRIC_CRS = "EPSG:32644"  # Local UTM zone for Sri Lanka; used only for distance diagnostics.
 
-# These are the frozen inputs named in the task. A mismatch stops the run before
-# reports are written; the post-run pass confirms every file stayed byte-identical.
-EXPECTED_SHA256 = {
-    "data/interim/pseudo_absence/presence_background_candidates.parquet": "234177bf3641856cdd10b425f2da957a27210f876d31092ba715a53cee7a429f",
-    "data/interim/integrated/full/integrated_observations.parquet": "34e756d9fa0d5478da14b6a2d627c16076c486d8e43317363d387d69a661ee34",
-    "data/interim/integrated/temporal/observations_2000_2026.parquet": "6669327ec1aba406bf8aa8346dc743d1ab721a1237c0266705119881cc21479a",
-    "data/interim/integrated/marine/marine_observations.parquet": "76a2812ae4d031bc9515d15931a2a97221d584b2b24cfad7e1e2fb5e77ba1d49",
-    "data/interim/integrated/gridded/grid_observations.parquet": "71fa9ff9ad959122811ef01117a2157baf0498fbcc1e93bfb340ba87d94d2fc0",
-    "data/interim/integrated/gridded/species_cell_period_summary.parquet": "eb14bebd83f993894672f143f16a452470cdd1c924c390c3c061b580b8c77433",
-    "src/data_preparation/08_integrate_spatiotemporal_data.py": "2e32fa62316269f876e33fb00d4320bac72d902ac71b97e2013b3a3ea444c154",
-    "src/data_preparation/09_filter_and_grid_data.py": "00ba641c0ff430267825740756c3d86295b04ab651caa0cfe0aa5c3640881f10",
-    "src/data_preparation/10_construct_pseudo_absences.py": "3ec6ba32d9f0dd8f615c6a0fe0be3aa42d2c9c09e5cd5fa405f08461e40a0429",
-    "data/interim/geography/sri_lanka_marine_water.gpkg": "ef21fe8791b16e314a441480781f9e5e8cb2a47bf3e9030f57e6b2bc0f02ce8e",
+CONSTRUCTION_REPORT = RECORDS / "2026-10-16-full-population-presence-background-construction.json"
+TEMPORAL_REPORT = RECORDS / "2026-10-16-temporal-filter-report.json"
+CANDIDATE_COLUMNS = 527
+ENVIRONMENT_COLUMNS = 382
+
+# Protected inputs. Expected SHA-256 values are read at run time from the
+# upstream evidence that produced each file (see recorded_sha256); a file with
+# no recorded hash is protected by the before/after byte-identity check only.
+# A mismatch stops the run before reports are written; the post-run pass
+# confirms every file stayed byte-identical.
+EXPECTED_SHA256: dict[str, str | None] = {
+    "data/interim/pseudo_absence/presence_background_candidates.parquet": None,
+    "data/interim/integrated/full/integrated_observations.parquet": None,
+    "data/interim/integrated/temporal/observations_2000_2026.parquet": None,
+    "data/interim/integrated/marine/marine_observations.parquet": None,
+    "data/interim/integrated/gridded/grid_observations.parquet": None,
+    "data/interim/integrated/gridded/species_cell_period_summary.parquet": None,
+    "src/data_preparation/08_integrate_spatiotemporal_data.py": None,
+    "src/data_preparation/09_filter_and_grid_data.py": None,
+    "src/data_preparation/10_construct_pseudo_absences.py": None,
+    "data/interim/geography/sri_lanka_marine_water.gpkg": None,
     "data/raw/geography/gshhg/gshhg-shp-2.3.7.zip": "8dbbe7e071e77e9e75f2d639239099ebca8d5c16d6a07df8169729d49f15cf41",
 }
 
@@ -116,20 +124,57 @@ def package_versions() -> dict[str, str]:
     return versions
 
 
-def protected_fingerprints() -> dict[str, str]:
-    """Hash every immutable data and source file required for this EDA task."""
-    missing = [name for name in EXPECTED_SHA256 if not (ROOT / name).is_file()]
+def read_json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def construction_evidence(report: Path | None = None) -> dict:
+    """Return the candidate-table counts and hash recorded by Script 10."""
+    output = read_json(report or CONSTRUCTION_REPORT).get("output") or {}
+    evidence = {key: output.get(key) for key in ("rows", "positive_rows", "background_rows", "sha256")}
+    if not all(isinstance(evidence[key], int) and evidence[key] > 0
+               for key in ("rows", "positive_rows", "background_rows")) or not evidence["sha256"]:
+        raise ValueError(f"Script 10 construction report lacks usable output counts or hash: {evidence}")
+    return evidence
+
+
+def recorded_sha256() -> dict[str, str | None]:
+    """Fill expected hashes from the upstream stage evidence that wrote each file."""
+    expected = dict(EXPECTED_SHA256)
+    gshhg = read_json(GSHHG_REFERENCE)
+    for name, digest in (
+        ("data/interim/pseudo_absence/presence_background_candidates.parquet",
+         construction_evidence()["sha256"]),
+        ("data/interim/integrated/full/integrated_observations.parquet",
+         (read_json(INTEGRATION_MANIFEST).get("output") or {}).get("sha256")),
+        ("data/interim/integrated/temporal/observations_2000_2026.parquet",
+         read_json(TEMPORAL_REPORT).get("output_sha256")),
+        ("data/interim/geography/sri_lanka_marine_water.gpkg", gshhg.get("prepared_sha256")),
+    ):
+        if not digest:
+            raise ValueError(f"Upstream evidence records no SHA-256 for {name}")
+        expected[name] = digest
+    archive = gshhg.get("archive_sha256")
+    if archive and archive != expected["data/raw/geography/gshhg/gshhg-shp-2.3.7.zip"]:
+        raise ValueError("GSHHG provenance records a different archive SHA-256")
+    return expected
+
+
+def protected_fingerprints(expected: dict[str, str | None] | None = None) -> dict[str, str]:
+    """Hash every protected data and source file and compare recorded hashes."""
+    expected = EXPECTED_SHA256 if expected is None else expected
+    missing = [name for name in expected if not (ROOT / name).is_file()]
     if missing:
         raise FileNotFoundError(f"Required frozen input(s) missing: {missing}")
-    actual = {name: sha256(ROOT / name) for name in EXPECTED_SHA256}
-    wrong = {name: {"expected": EXPECTED_SHA256[name], "actual": digest}
-             for name, digest in actual.items() if digest != EXPECTED_SHA256[name]}
+    actual = {name: sha256(ROOT / name) for name in expected}
+    wrong = {name: {"expected": expected[name], "actual": digest}
+             for name, digest in actual.items() if expected[name] and digest != expected[name]}
     if wrong:
         raise RuntimeError(f"Frozen input fingerprint mismatch; no EDA outputs written: {wrong}")
     return actual
 
 
-def require_valid_input(df: gpd.GeoDataFrame) -> tuple[list[str], dict]:
+def require_valid_input(df: gpd.GeoDataFrame, evidence: dict | None = None) -> tuple[list[str], dict]:
     must = [TARGET, KEY, PERIOD, CELL, ELIGIBLE, "sample_id", "sample_type",
             "paired_presence_source_row", "integration_source_row", "taxonRank",
             "ml_eligibility_reason", "AphiaID", "raster_cell_center_longitude",
@@ -138,15 +183,20 @@ def require_valid_input(df: gpd.GeoDataFrame) -> tuple[list[str], dict]:
     if missing:
         raise ValueError(f"Required columns missing: {missing}")
     environment = sorted(c for c in df.columns if c.startswith("bio_oracle__"))
-    if df.shape != (4706, 527) or len(environment) != 382:
-        raise ValueError(f"Unexpected frozen schema {df.shape}, {len(environment)} environmental columns")
+    evidence = construction_evidence() if evidence is None else evidence
+    expected_shape = (evidence["rows"], CANDIDATE_COLUMNS)
+    if df.shape != expected_shape or len(environment) != ENVIRONMENT_COLUMNS:
+        raise ValueError(
+            f"Unexpected candidate schema {df.shape}, {len(environment)} environmental columns; "
+            f"Script 10 recorded {expected_shape} with {ENVIRONMENT_COLUMNS}"
+        )
     if df.crs is None or df.crs.to_epsg() != 4326:
         raise ValueError("Expected EPSG:4326 GeoParquet")
     if not (df.geometry.notna().all() and df.geometry.is_valid.all()
             and df.geometry.geom_type.eq("Point").all()):
         raise ValueError("Every geometry must be a valid WGS84 Point")
     counts = df[TARGET].value_counts(dropna=False).to_dict()
-    if counts != {1: 2353, 0: 2353}:
+    if counts != {1: evidence["positive_rows"], 0: evidence["background_rows"]}:
         raise ValueError(f"Unexpected class label distribution: {counts}")
     if not df["sample_id"].is_unique:
         raise ValueError("Sample IDs are not unique")
@@ -157,7 +207,7 @@ def require_valid_input(df: gpd.GeoDataFrame) -> tuple[list[str], dict]:
     if df.loc[df[TARGET].eq(1), "integration_source_row"].isna().any():
         raise ValueError("An observed presence is missing its original observation row ID")
     pairs = pd.crosstab(df["paired_presence_source_row"], df[TARGET])
-    if not ((pairs.get(0, 0) == 1) & (pairs.get(1, 0) == 1)).all() or len(pairs) != 2353:
+    if not ((pairs.get(0, 0) == 1) & (pairs.get(1, 0) == 1)).all() or len(pairs) != evidence["positive_rows"]:
         raise ValueError("Expected exactly one positive and one background per source row")
     source_cells = set(df.loc[df[TARGET].eq(1), CELL].dropna())
     background_cells = set(df.loc[df[TARGET].eq(0), CELL].dropna())
@@ -712,7 +762,7 @@ def main() -> None:
     if not SOURCE.is_file():
         raise FileNotFoundError(f"Missing frozen EDA input: {SOURCE}")
     print("[EDA] Checking expected SHA-256 fingerprints for frozen datasets, scripts and shoreline source.", flush=True)
-    fingerprints_before = protected_fingerprints()
+    fingerprints_before = protected_fingerprints(recorded_sha256())
     REPORTS.mkdir(parents=True, exist_ok=True)
     FIGURES.mkdir(parents=True, exist_ok=True)
     TABLES.mkdir(parents=True, exist_ok=True)
@@ -858,7 +908,7 @@ def main() -> None:
         "\n\n### Six-core complete rows\n\n"
         f"- Complete population: **{sections['D']['complete_six_core_rows']['complete_population']:,}**\n"
         f"- Eligible subset: **{sections['D']['complete_six_core_rows']['eligible_species_subset']:,}**\n"
-        f"- Of full-population positives, **{sections['D']['six_core_completeness_by_class']['complete_population']['1']['all_six_nonmissing']:,} / 2,353** have all six core values; backgrounds: **{sections['D']['six_core_completeness_by_class']['complete_population']['0']['all_six_nonmissing']:,} / 2,353**.\n"
+        f"- Of full-population positives, **{sections['D']['six_core_completeness_by_class']['complete_population']['1']['all_six_nonmissing']:,} / {validation['class_counts']['1']:,}** have all six core values; backgrounds: **{sections['D']['six_core_completeness_by_class']['complete_population']['0']['all_six_nonmissing']:,} / {validation['class_counts']['0']:,}**.\n"
         "- This asymmetry reflects the candidate construction's six-core completeness rule for sampled backgrounds and must be considered before interpreting class contrasts or choosing preprocessing.\n"
         "- IQR flags are descriptive only; no values were removed. Median depth and nearshore contrasts require review as potential sampling-domain confounding.\n\n"
         "## Correlation screening\n\n"

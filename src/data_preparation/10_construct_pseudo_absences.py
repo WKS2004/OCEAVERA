@@ -679,6 +679,59 @@ def verify_archive_manifest(path: Path) -> dict:
     }
 
 
+POLICY_B_SOURCE_COLUMNS = 519
+HISTORICAL_OUTPUT_SHAPES = frozenset({(338, 397), (2353, 527), (4706, 527)})
+GRID_REPORT = ROOT / "docs/records/2026-10-16-spatial-grid-report.json"
+
+
+def expected_policy_b_rows(grid_report: Path = GRID_REPORT) -> int:
+    """Return the gridded-observation row count Script 9 recorded."""
+    if not grid_report.is_file():
+        raise FileNotFoundError(
+            f"Script 9 grid report not found: {grid_report}; run Script 9 first"
+        )
+    report = json.loads(grid_report.read_text(encoding="utf-8"))
+    recorded = ((report.get("geoparquet") or {}).get("individuals") or {})
+    rows = recorded.get("rows", report.get("individual_grid_rows"))
+    if not isinstance(rows, int) or isinstance(rows, bool) or rows <= 0:
+        raise ValueError(
+            f"Script 9 grid report records no usable gridded row count: {grid_report}"
+        )
+    return rows
+
+
+def check_policy_b_source_shape(
+    shape: tuple[int, int], grid_report: Path = GRID_REPORT,
+) -> None:
+    """Check the Policy B source against Script 9's recorded output size.
+
+    The field count is fixed by the integration schema; the row count comes
+    from Script 9's grid report, so a stale or truncated source stops the run
+    without freezing one snapshot size.
+    """
+    expected = (expected_policy_b_rows(grid_report), POLICY_B_SOURCE_COLUMNS)
+    if tuple(shape) != expected:
+        raise ValueError(
+            f"Expected the Policy B source shape {expected[0]:,} × {expected[1]} "
+            f"recorded by Script 9; found {tuple(shape)}"
+        )
+
+
+def recognised_previous_output(
+    shape: tuple[int, int], output: Path = OUTPUT, report: Path = REPORT,
+) -> bool:
+    """Recognise a historical output shape or this stage's own recorded output."""
+    if shape in HISTORICAL_OUTPUT_SHAPES:
+        return True
+    if not report.is_file() or not output.is_file():
+        return False
+    recorded = json.loads(report.read_text(encoding="utf-8")).get("output") or {}
+    return (
+        (recorded.get("rows"), recorded.get("columns")) == tuple(shape)
+        and recorded.get("sha256") == sha256(output)
+    )
+
+
 def preserve_nested_d056_design() -> dict | None:
     """Archive/verify the superseded 2,353-row nested-column D-056 output."""
     if not OUTPUT.is_file():
@@ -829,7 +882,7 @@ def main() -> None:
             previous_metadata.num_rows,
             previous_metadata.num_columns,
         )
-        if previous_shape not in {(338, 397), (2353, 527), (4706, 527)}:
+        if not recognised_previous_output(previous_shape):
             raise ValueError(
                 "Refusing to replace an unrecognised candidate dataset: "
                 f"{previous_shape}"
@@ -845,11 +898,7 @@ def main() -> None:
     ):
         raise ValueError("Invalid Policy B source or CRS")
 
-    if source.shape != (2353, 519):
-        raise ValueError(
-            "Expected the verified Policy B source shape 2,353 × 519; "
-            f"found {source.shape}"
-        )
+    check_policy_b_source_shape(source.shape)
 
     if (
         not source.geometry.geom_type.eq("Point").all()

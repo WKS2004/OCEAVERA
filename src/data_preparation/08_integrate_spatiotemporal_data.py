@@ -513,6 +513,63 @@ def read_obis_csv(path: Path) -> tuple[list[str], list[dict[str, str | None]]]:
     return headers, rows
 
 
+OBIS_CLEANED_FIELD_COUNT = 112
+
+
+def check_cleaned_obis_against_summary(
+    obis_path: Path, headers: list[str], row_count: int, summary_path: Path | None = None,
+) -> dict[str, Any]:
+    """Check the cleaned OBIS table against the evidence Script 4 recorded for it.
+
+    The field count is fixed by the cleaning rules. The row count and SHA-256 are
+    taken from Script 4's ``cleaning_summary.json`` so a stale, truncated or
+    substituted table stops the run without freezing one snapshot size.
+    """
+    if len(headers) != OBIS_CLEANED_FIELD_COUNT:
+        raise IntegrationError(
+            f"Expected the cleaned OBIS table to contain {OBIS_CLEANED_FIELD_COUNT} fields; "
+            f"found {len(headers)} fields."
+        )
+    summary_path = summary_path or obis_path.with_name("cleaning_summary.json")
+    if not summary_path.is_file():
+        raise IntegrationError(
+            f"OBIS cleaning summary not found beside the cleaned CSV: {summary_path}. "
+            "Run Script 4 so the cleaned table can be checked against its recorded rows and hash."
+        )
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    recorded = (summary.get("outputs") or {}).get("cleaned_csv") or {}
+    expected_rows = recorded.get("rows")
+    if expected_rows is None:
+        expected_rows = (summary.get("rows") or {}).get("retained_count")
+    if not isinstance(expected_rows, int) or isinstance(expected_rows, bool):
+        raise IntegrationError(
+            f"OBIS cleaning summary records no usable cleaned row count: {summary_path}."
+        )
+    expected_columns = recorded.get("columns")
+    if expected_columns is not None and expected_columns != len(headers):
+        raise IntegrationError(
+            f"Script 4 recorded {expected_columns} cleaned fields but the cleaned OBIS table has {len(headers)}."
+        )
+    if row_count != expected_rows:
+        raise IntegrationError(
+            f"Script 4 recorded {expected_rows:,} cleaned OBIS rows but the cleaned table "
+            f"has {row_count:,} rows; rerun Script 4 or pass the matching --obis-csv."
+        )
+    expected_sha = recorded.get("sha256")
+    if not expected_sha:
+        raise IntegrationError(
+            f"OBIS cleaning summary records no SHA-256 for the cleaned CSV: {summary_path}. "
+            "Rerun Script 4 so the cleaned table can be verified."
+        )
+    actual_sha = file_sha256(obis_path)
+    if actual_sha != expected_sha:
+        raise IntegrationError(
+            f"Cleaned OBIS CSV SHA-256 {actual_sha} differs from the {expected_sha} "
+            "recorded by Script 4; rerun Script 4 or pass the matching --obis-csv."
+        )
+    return {"rows": expected_rows, "fields": len(headers), "sha256": actual_sha}
+
+
 def selected_products(manifest_path: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if manifest.get("format") != "oceavera-bio-oracle-cleaning-manifest-v2":
@@ -956,11 +1013,7 @@ def main() -> int:
     progress(f"Reading cleaned OBIS rows from {display_path(obis_path)}")
 
     headers, source_rows = read_obis_csv(obis_path)
-    if len(headers) != 112 or len(source_rows) != 23_371:
-        raise IntegrationError(
-            "Expected the cleaned OBIS table to contain 23,371 rows and 112 fields; "
-            f"found {len(source_rows):,} rows and {len(headers)} fields."
-        )
+    check_cleaned_obis_against_summary(obis_path, headers, len(source_rows))
     progress(f"Loaded {len(source_rows):,} rows and {len(headers)} original fields")
     progress(f"Reading Bio-ORACLE manifest from {display_path(manifest_path)}")
     manifest, products = selected_products(manifest_path)

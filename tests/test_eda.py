@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -121,6 +122,31 @@ class EdaSectionTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 eda.protected_fingerprints()
 
+
+    def test_unrecorded_fingerprint_is_compared_only_before_and_after(self) -> None:
+        protected = self.output_root / "script.py"
+        protected.write_bytes(b"synthetic source")
+        before = eda.protected_fingerprints({"script.py": None})
+        self.assertEqual(before["script.py"], eda.sha256(protected))
+
+    def test_candidate_counts_follow_script_10_evidence(self) -> None:
+        extra_environment = eda.ENVIRONMENT_COLUMNS - len(eda.CORE)
+        names = [f"bio_oracle__synthetic_{index}" if index < extra_environment else f"field_{index}"
+                 for index in range(eda.CANDIDATE_COLUMNS - self.frame.shape[1])]
+        padding = pd.DataFrame(1.0, index=self.frame.index, columns=names)
+        frame = gpd.GeoDataFrame(pd.concat([self.frame, padding], axis=1),
+                                 geometry="geometry", crs="EPSG:4326")
+        report = self.output_root / "construction.json"
+        report.write_text(json.dumps({"output": {
+            "rows": len(frame), "positive_rows": len(frame) // 2,
+            "background_rows": len(frame) // 2, "sha256": "b" * 64,
+        }}), encoding="utf-8")
+        evidence = eda.construction_evidence(report)
+        environment, validation = eda.require_valid_input(frame, evidence)
+        self.assertEqual(len(environment), eda.ENVIRONMENT_COLUMNS)
+        self.assertEqual(validation["rows"], len(frame))
+        with self.assertRaisesRegex(ValueError, "Script 10 recorded"):
+            eda.require_valid_input(frame, {**evidence, "rows": 4706})
 
 if __name__ == "__main__":
     unittest.main()

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 import tempfile
 import unittest
@@ -296,6 +297,54 @@ class LongPresenceBackgroundTests(unittest.TestCase):
             after = stage.snapshot_files({"existing": path})
         self.assertEqual(before, after)
 
+
+
+class PolicyBCountGuardTests(unittest.TestCase):
+    """The Policy B source guard follows Script 9's evidence, not one snapshot size."""
+
+    def write_grid_report(self, folder: Path, rows: int) -> Path:
+        path = folder / "grid_report.json"
+        path.write_text(json.dumps({
+            "individual_grid_rows": rows,
+            "geoparquet": {"individuals": {"rows": rows, "columns": 519}},
+        }), encoding="utf-8")
+        return path
+
+    def test_matching_source_of_a_new_size_is_accepted(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            report = self.write_grid_report(Path(directory), 3100)
+            self.assertEqual(stage.expected_policy_b_rows(report), 3100)
+            stage.check_policy_b_source_shape((3100, 519), report)
+
+    def test_row_or_column_mismatch_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            report = self.write_grid_report(Path(directory), 3100)
+            with self.assertRaisesRegex(ValueError, "3,100 × 519 recorded by Script 9"):
+                stage.check_policy_b_source_shape((2353, 519), report)
+            with self.assertRaisesRegex(ValueError, "recorded by Script 9"):
+                stage.check_policy_b_source_shape((3100, 518), report)
+
+    def test_missing_grid_report_stops_the_run(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaises(FileNotFoundError):
+                stage.expected_policy_b_rows(Path(directory) / "absent.json")
+
+    def test_previous_output_recognition_keeps_history_and_own_record(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            output = folder / "candidates.parquet"
+            report = folder / "construction.json"
+            for shape in ((338, 397), (2353, 527), (4706, 527)):
+                self.assertTrue(stage.recognised_previous_output(shape, output, report))
+            self.assertFalse(stage.recognised_previous_output((6200, 527), output, report))
+            output.write_bytes(b"synthetic candidate output")
+            report.write_text(json.dumps({"output": {
+                "rows": 6200, "columns": 527, "sha256": stage.sha256(output),
+            }}), encoding="utf-8")
+            self.assertTrue(stage.recognised_previous_output((6200, 527), output, report))
+            self.assertFalse(stage.recognised_previous_output((6202, 527), output, report))
+            output.write_bytes(b"changed after the recorded run")
+            self.assertFalse(stage.recognised_previous_output((6200, 527), output, report))
 
 if __name__ == "__main__":
     unittest.main()

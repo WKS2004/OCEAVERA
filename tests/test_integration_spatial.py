@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 import tempfile
 import unittest
@@ -185,6 +186,69 @@ class DateAndGridTests(unittest.TestCase):
         self.assertTrue(bool(np.ma.getmaskarray(values)[0, 1]))
         self.assertEqual(float(values[1, 0]), 12.0)
 
+
+
+class CleanedObisCountGuardTests(unittest.TestCase):
+    """The cleaned-table guard follows Script 4's evidence, not one snapshot size."""
+
+    def write_table(self, folder: Path, rows: int) -> tuple[Path, list[str]]:
+        headers = [f"field_{index}" for index in range(integration.OBIS_CLEANED_FIELD_COUNT)]
+        path = folder / "occurrences_cleaned.csv"
+        lines = [",".join(headers)] + [",".join(str(row) for _ in headers) for row in range(rows)]
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        return path, headers
+
+    def write_summary(self, folder: Path, rows: int, sha: str | None, columns: int = 112) -> Path:
+        cleaned = {"rows": rows, "columns": columns}
+        if sha is not None:
+            cleaned["sha256"] = sha
+        path = folder / "cleaning_summary.json"
+        path.write_text(json.dumps({"outputs": {"cleaned_csv": cleaned},
+                                    "rows": {"retained_count": rows}}), encoding="utf-8")
+        return path
+
+    def test_matching_table_of_a_new_size_is_accepted(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            path, headers = self.write_table(folder, 7)
+            self.write_summary(folder, 7, integration.file_sha256(path))
+            checked = integration.check_cleaned_obis_against_summary(path, headers, 7)
+            self.assertEqual(checked["rows"], 7)
+            self.assertEqual(checked["sha256"], integration.file_sha256(path))
+
+    def test_missing_recorded_hash_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            path, headers = self.write_table(folder, 4)
+            (folder / "cleaning_summary.json").write_text(
+                json.dumps({"outputs": {"cleaned_csv": {"rows": 4}}}), encoding="utf-8")
+            with self.assertRaisesRegex(integration.IntegrationError, "no SHA-256"):
+                integration.check_cleaned_obis_against_summary(path, headers, 4)
+
+    def test_row_count_mismatch_is_rejected_with_both_numbers(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            path, headers = self.write_table(folder, 7)
+            self.write_summary(folder, 9, integration.file_sha256(path))
+            with self.assertRaisesRegex(integration.IntegrationError, "9 cleaned OBIS rows.*has 7 rows"):
+                integration.check_cleaned_obis_against_summary(path, headers, 7)
+
+    def test_hash_mismatch_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            path, headers = self.write_table(folder, 7)
+            self.write_summary(folder, 7, "0" * 64)
+            with self.assertRaisesRegex(integration.IntegrationError, "SHA-256"):
+                integration.check_cleaned_obis_against_summary(path, headers, 7)
+
+    def test_field_count_and_missing_summary_are_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            path, headers = self.write_table(folder, 3)
+            with self.assertRaisesRegex(integration.IntegrationError, "summary not found"):
+                integration.check_cleaned_obis_against_summary(path, headers, 3)
+            with self.assertRaisesRegex(integration.IntegrationError, "112 fields"):
+                integration.check_cleaned_obis_against_summary(path, headers[:-1], 3)
 
 if __name__ == "__main__":
     unittest.main()
