@@ -14,7 +14,7 @@ import math
 import re
 import sys
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +27,8 @@ from shapely.geometry import Point
 
 
 ROOT = Path(__file__).resolve().parents[2]
+# Windows-safe epoch base: fromtimestamp rejects negative values there.
+EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 OBIS_PATH = ROOT / "data/interim/obis/cleaning/occurrences_cleaned.csv"
 BIO_MANIFEST_PATH = ROOT / "data/interim/bio_oracle/cleaning/manifest.json"
 OUTPUT_PATH = ROOT / "data/interim/integrated/full/integrated_observations.parquet"
@@ -148,7 +150,7 @@ def parse_year(value: Any, field: str | None = None) -> int | None:
     # Handle them before four-digit year recognition (e.g. date_mid=2000).
     if field in DATE_EPOCH_FIELDS and re.fullmatch(r"-?\d+(?:\.\d+)?", text):
         try:
-            return datetime.fromtimestamp(float(text) / 1000, tz=timezone.utc).year
+            return (EPOCH + timedelta(milliseconds=float(text))).year
         except (OverflowError, OSError, ValueError):
             return None
     if re.fullmatch(r"\d{4}", text):
@@ -162,7 +164,7 @@ def parse_year(value: Any, field: str | None = None) -> int | None:
             if field in {"year", "date_year"}:
                 return None
             # Generic numeric dates use milliseconds; never infer seconds by size.
-            return datetime.fromtimestamp(number / 1000, tz=timezone.utc).year
+            return (EPOCH + timedelta(milliseconds=number)).year
         except (OverflowError, OSError, ValueError):
             return None
     try:
@@ -300,7 +302,7 @@ def legacy_parse_year_for_comparison(value: Any) -> int | None:
             return int(number)
         try:
             seconds = number / 1000 if abs(number) >= 100_000_000_000 else number
-            return datetime.fromtimestamp(seconds, tz=timezone.utc).year
+            return (EPOCH + timedelta(seconds=seconds)).year
         except (OverflowError, OSError, ValueError):
             return None
     try:
