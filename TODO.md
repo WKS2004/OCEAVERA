@@ -21,13 +21,13 @@ Status on 4 December 2026, from the repository docs, the initial submission (17 
 - [x] **T5** — Remove the optional XGBoost branch from script 13 (decided: drop).
 - [x] **T6** — Run script 13 on the real data; keep outputs and run metadata.
 - [x] **T7** — Evidence records: evaluation design (D-059), model comparison, recommendations and limitations, problem-framing canvas, model metadata JSON; update the decision register, readiness, PROJECT_REQUIREMENTS status and the READMEs.
-- [ ] **T8** — Branch notebook `notebooks/branch_work/09_pipeline_final_modelling_and_report.ipynb` (read-only, offline, executed).
-- [ ] **T9** — Final-report fill-in sheet: the value for every PENDING placeholder in the draft, plus corrections.
+- [x] **T8** — Branch notebook `notebooks/branch_work/09_pipeline_final_modelling_and_report.ipynb` (read-only, offline, executed).
+- [x] **T9** — Final-report fill-in sheet: the value for every PENDING placeholder in the draft, plus corrections.
 
 ## Human-only tasks (cannot be done by an agent)
 
 - [ ] Group agreement on target, domain, features, evaluation and the selected model: reported by the user on 4 December 2026 and recorded as such in D-059/D-060; the group still needs to confirm it in writing.
-- [ ] Confirm the acting contributor's identity so AI-usage logs can be written.
+- [x] Acting contributor identity confirmed by the user in the session (4 December 2026); the AI-usage log entry is written.
 - [ ] Update the final-report document (kept outside the repo) from the T9 sheet; add the repository URL.
 - [ ] Record the three-minute YouTube demo.
 - [ ] Each member writes their own one-A4 Personal Learning Journey (not AI-generated).

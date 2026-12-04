@@ -14,7 +14,7 @@
 
 - Work on `claude/final-modelling-completion-plan`. Never commit to `main` or `dev`. Branch names are lowercase.
 - Do not install packages or create environments without explicit user permission in the current task. Update `requirements.txt` with exact pins if a dependency changes.
-- Use the input `data/interim/model_preparation/ml_candidates.parquet`, 2,308 rows × 26 columns, SHA-256 `a7fceef9b925eda28bfc6ca9d3e00ddbe9a554aca2617ee31b1dfe0e3c47c148`.
+- Use the input `data/interim/model_preparation/ml_candidates.parquet`, 2,308 rows × 26 columns, SHA-256 `a7fceef9b925eda28bfc6ca9d3e00ddbe9a554aca2617ee31b1dfe0e3c47c148` (16 October state; superseded on 4 December 2026 by the regenerated 2,446 × 26 table, whose SHA-256 is recorded in the Script 12 summary).
 - Use the fixed partitions from column `split` (train 1,604 / validation 359 / test 345). Never re-split.
 - Use `SEED = 20261026`. Use `GroupKFold(n_splits=5)` on `spatial_block_id` inside train only.
 - Select the model, feature set and threshold on validation only. Score test once.
@@ -168,7 +168,7 @@
 
 **User decisions.** Regenerate the data (scripts 01–12); carry on if the regenerated numbers differ and update every figure (option a); drop XGBoost (Task 5 option b); the group agrees the target, domain, features, evaluation design and the selected model; push is allowed; connect the dashboard at the end; late-shift not used unless the coordinator asks.
 
-**Environment (set up with the user's authorisation).** Miniconda installed for the current user only; environment `OCEAVERA` created from conda-forge only (the Anaconda terms-of-service step was deliberately not accepted on the user's behalf). Interpreter: `C:\Users\User\miniconda3\envs\OCEAVERA\python.exe`, Python 3.14.10 (the baseline is 3.14.x). All pins in `requirements.txt` installed unchanged. Run everything with that interpreter.
+**Environment (set up with the user's authorisation).** Miniconda installed for the current user only; environment `OCEAVERA` created from conda-forge only (the Anaconda terms-of-service step was deliberately not accepted on the user's behalf). Interpreter: the `OCEAVERA` environment interpreter, Python 3.14.10 (the baseline is 3.14.x). All pins in `requirements.txt` installed unchanged. Run everything with that interpreter.
 
 **New Task 0b: Windows-safe epoch parsing.** `tests/test_integration_spatial.py` has 4 failing tests on Windows: `datetime.fromtimestamp()` raises for pre-1970 values, so `parse_year` in `src/data_preparation/08_integrate_spatiotemporal_data.py` (lines ~151, ~165 and ~303) returns `None`. Retained rows (2000–2026) are unaffected, but pre-1970 records would be counted as "invalid date" instead of "before 2000". Fix by computing `datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(milliseconds=…)` (or seconds at line ~303). Done when `python -m unittest discover -s tests` passes. Record it as a short dated note in `docs/records/`; it changes no scientific rule. Must land before script 08 runs.
 
