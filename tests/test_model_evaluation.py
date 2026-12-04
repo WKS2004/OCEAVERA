@@ -49,6 +49,8 @@ def synthetic_candidates(n_blocks: int = 24) -> pd.DataFrame:
                 "split": split,
                 "analysis_period": "2010-2019",
                 "presence_background_label": label,
+                "raster_cell_center_latitude": 10.0 + block * 0.5 + label * 0.1,
+                "raster_cell_center_longitude": 80.0 + block * 0.5 - label * 0.1,
             }
             for i, name in enumerate(PREDICTORS):
                 d[name] = float(i + label * 1.5 + rng.normal(0, 1))
@@ -354,6 +356,68 @@ class ErrorBreakdownTests(unittest.TestCase):
         self.assertTrue(np.isnan(flags.loc[False, "roc_auc"]) and np.isnan(flags.loc[True, "roc_auc"]))
 
 
+class SuitabilityTests(unittest.TestCase):
+    def _fit(self, zoo_name="Logistic Regression"):
+        parts = step13.load_partitions(synthetic_candidates())
+        est, grid, scaled = FULL_ZOO()[zoo_name]
+        cols = step13.CORE
+        pipe, _ = step13.fit_candidate(est, {}, scaled, cols, parts["train"])[:2]
+        return parts, pipe, cols
+
+    def test_suitability_table_is_out_of_sample(self):
+        parts, pipe, cols = self._fit()
+        te = parts["test"]
+        ste = step13.score(pipe, te[cols + [step13.TAXON]])
+        table, transform = step13.suitability_table(pipe, cols, parts["validation"], te, ste)
+        self.assertEqual(list(table.columns), step13.SUITABILITY_COLUMNS)
+        self.assertTrue(set(table["split"]) <= {"validation", "test"})
+        self.assertNotIn("train", set(table["split"]))
+        self.assertEqual(len(table), len(parts["validation"]) + len(parts["test"]))
+        self.assertTrue(table["relative_suitability"].between(0, 1).all())
+        self.assertEqual(transform, "probability_output")
+        np.testing.assert_allclose(table[table.split == "test"]["relative_suitability"], ste)
+
+    def test_suitability_rank_transform_used_for_svm(self):
+        raw = np.array([-2.0, 0.5, 3.0, -0.1, 0.5])
+        rel, transform = step13.to_relative_suitability(raw, has_proba=False)
+        self.assertEqual(transform, "rank")
+        self.assertTrue(((rel > 0) & (rel <= 1)).all())
+        order = np.argsort(raw)
+        self.assertTrue((np.diff(rel[order]) >= 0).all())
+        parts, pipe, cols = self._fit("SVM (RBF)")
+        self.assertFalse(hasattr(pipe, "predict_proba"))
+        te = parts["test"]
+        table, transform = step13.suitability_table(pipe, cols, parts["validation"], te,
+                                                    step13.score(pipe, te[cols + [step13.TAXON]]))
+        self.assertEqual(transform, "rank")
+        self.assertTrue(table["relative_suitability"].between(0, 1).all())
+
+    def test_suitability_metadata_documents_rank_scope(self):
+        full = FULL_ZOO()
+        for keep, scope in (("Logistic Regression", "not applicable (probability output)"),
+                            ("SVM (RBF)", "pooled validation+test")):
+            zoo = lambda keep=keep: {k: full[k] for k in (step13.DUMMY, keep)}
+            with tempfile.TemporaryDirectory() as tmp:
+                src, out = Path(tmp) / "c.parquet", Path(tmp) / "out"
+                synthetic_candidates().to_parquet(src, index=False)
+                with mock.patch.object(step13, "model_zoo", zoo), quiet():
+                    step13.main(["--input", str(src), "--out", str(out)])
+                m = json.loads((out / "run_metadata.json").read_text(encoding="utf-8"))["suitability_output"]
+                self.assertEqual(m["rank_scope"], scope)
+                self.assertIn("not a calibrated probability", m["note"])
+                self.assertIn("pooled over the validation and test rows", m["note"])
+
+    def test_suitability_map_written(self):
+        parts, pipe, cols = self._fit()
+        te = parts["test"]
+        table, _ = step13.suitability_table(pipe, cols, parts["validation"], te,
+                                            step13.score(pipe, te[cols + [step13.TAXON]]))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "suitability_map.png"
+            step13.plot_suitability_map(table, path)
+            self.assertGreater(path.stat().st_size, 1000)
+
+
 class SmokeRunTests(unittest.TestCase):
     def test_smoke_run_writes_outputs(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -362,7 +426,8 @@ class SmokeRunTests(unittest.TestCase):
             with mock.patch.object(step13, "model_zoo", reduced_zoo), quiet():
                 step13.main(["--input", str(src), "--out", str(out)])
             for name in ("validation_metrics.csv", "test_metrics.csv", "run_metadata.json",
-                         "sensitivity_nearshore_metrics.csv", "test_errors_by_group.csv"):
+                         "sensitivity_nearshore_metrics.csv", "test_errors_by_group.csv",
+                         "suitability_predictions.csv", "suitability_map.png"):
                 self.assertTrue((out / name).exists(), name)
             self.assertEqual(len(pd.read_csv(out / "test_metrics.csv")), 3)
             self.assertEqual(len(pd.read_csv(out / "validation_metrics.csv")), 2 * len(step13.FEATURE_SETS))
@@ -378,6 +443,8 @@ class SmokeRunTests(unittest.TestCase):
             self.assertEqual(meta["nearshore_sensitivity"]["status"], "completed")
             self.assertEqual(meta["nearshore_sensitivity"]["background_nan_depth"], "dropped")
             self.assertEqual(len(pd.read_csv(out / "sensitivity_nearshore_metrics.csv")), 2)
+            self.assertEqual(meta["suitability_output"]["score_transform"], "probability_output")
+            self.assertEqual(meta["suitability_output"]["rows"], {"validation": 6, "test": 10})
             errors = pd.read_csv(out / "test_errors_by_group.csv")
             self.assertEqual(set(errors.group), {"analysis_period", "taxon_seen_in_train"})
 

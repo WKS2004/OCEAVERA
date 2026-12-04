@@ -399,6 +399,68 @@ def plot_importance(imp: pd.DataFrame, path: Path) -> None:
     plt.tight_layout(); plt.savefig(path); plt.close(fig)
 
 
+# --------------------------------------------------------------------------- suitability outputs
+LAT, LON = "raster_cell_center_latitude", "raster_cell_center_longitude"
+SUITABILITY_COLUMNS = ["sample_id", "split", "analysis_period", TAXON, LAT, LON, "label", "relative_suitability"]
+SUITABILITY_NOTE = ("Relative suitability, not occurrence probability. For models without probability output, "
+                    "relative suitability is the average rank (/n) of the decision score pooled over the validation "
+                    "and test rows, so a value depends on the other rows and is not comparable across runs. It is an "
+                    "ordering, not a calibrated probability.")
+SUITABILITY_CBAR = "Relative suitability (not occurrence probability)"
+
+
+def to_relative_suitability(raw: np.ndarray, has_proba: bool) -> tuple[np.ndarray, str]:
+    """Map scores to [0, 1]: probabilities are kept, decision scores are rank-normalised (average ranks / n)."""
+    raw = np.asarray(raw, dtype=float)
+    if has_proba:
+        return np.clip(raw, 0.0, 1.0), "probability_output"
+    from scipy.stats import rankdata
+    return rankdata(raw, method="average") / len(raw), "rank"
+
+
+def suitability_table(pipe, cols: list[str], va: pd.DataFrame, te: pd.DataFrame, ste: np.ndarray
+                      ) -> tuple[pd.DataFrame, str]:
+    """Held-out (validation and test) relative-suitability rows from the already-fitted selected model.
+
+    Test rows reuse the existing test scores `ste`; validation rows are scored by the same fitted model. For the
+    rank transform, ranks are computed over the pooled validation and test scores so both share one scale.
+    """
+    sva = score(pipe, va[cols + [TAXON]])
+    raw = np.concatenate([np.asarray(sva, dtype=float), np.asarray(ste, dtype=float)])
+    rel, transform = to_relative_suitability(raw, hasattr(pipe, "predict_proba"))
+    parts = []
+    for name, df in (("validation", va), ("test", te)):
+        parts.append(pd.DataFrame({
+            "sample_id": df["sample_id"].to_numpy() if "sample_id" in df else np.arange(len(df)),
+            "split": name,
+            "analysis_period": df[PERIOD].to_numpy() if PERIOD in df else np.nan,
+            TAXON: df[TAXON].to_numpy(),
+            LAT: df[LAT].to_numpy() if LAT in df else np.nan,
+            LON: df[LON].to_numpy() if LON in df else np.nan,
+            "label": labels(df)}))
+    table = pd.concat(parts, ignore_index=True)
+    table["relative_suitability"] = rel
+    return table[SUITABILITY_COLUMNS], transform
+
+
+def plot_suitability_map(table: pd.DataFrame, path: Path) -> None:
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.4), dpi=170, sharex=True, sharey=True)
+    pts = None
+    for ax, name in zip(axes, ("validation", "test")):
+        sub = table[table["split"] == name].dropna(subset=[LAT, LON])
+        for lab, marker, edge, text in ((0, "o", "none", "background"), (1, "^", "black", "presence")):
+            g = sub[sub["label"] == lab]
+            pts = ax.scatter(g[LON], g[LAT], c=g["relative_suitability"], cmap="viridis", vmin=0, vmax=1, s=22,
+                             marker=marker, edgecolors=edge, linewidths=0.6, label=f"{text} (n={len(g)})")
+        ax.set(title=f"{name.capitalize()} rows", xlabel="Longitude (degrees, EPSG:4326)")
+        ax.legend(fontsize=7, loc="best")
+    axes[0].set_ylabel("Latitude (degrees, EPSG:4326)")
+    fig.suptitle("Held-out rows only: relative suitability for presence/background labels", fontsize=10)
+    if pts is not None:
+        fig.colorbar(pts, ax=list(axes), label=SUITABILITY_CBAR)
+    fig.savefig(path); plt.close(fig)
+
+
 # --------------------------------------------------------------------------- entry point
 def parse_args(argv: list[str] | None):
     root = Path(__file__).resolve().parents[2]
@@ -463,6 +525,15 @@ def _evaluate(parts: dict[str, pd.DataFrame], out: Path, src: Path, digest: str,
     plot_roc_pr(yte, [("Selected model", ste), ("Depth-only reference", sdp)], out / "test_roc_pr.png")
     plot_confusion(yte, ste, thr, out / "test_confusion_matrix.png")
     plot_importance(imp, out / "permutation_importance.png")
+    suit, transform = suitability_table(best, cols, va, te, ste)
+    suit.to_csv(out / "suitability_predictions.csv", index=False)
+    plot_suitability_map(suit, out / "suitability_map.png")
+    suit_meta = dict(files=["suitability_predictions.csv", "suitability_map.png"], score_transform=transform,
+                     rows={k: int((suit["split"] == k).sum()) for k in ("validation", "test")},
+                     partitions="validation and test only (out-of-sample); no train rows",
+                     rank_scope=("pooled validation+test" if transform == "rank"
+                                 else "not applicable (probability output)"),
+                     note=SUITABILITY_NOTE)
     meta = dict(script=Path(__file__).name, seed=SEED, input=str(src.name), input_sha256=digest,
                 input_sha256_expected=expected,
                 rows={k: len(v) for k, v in parts.items()},
@@ -471,6 +542,7 @@ def _evaluate(parts: dict[str, pd.DataFrame], out: Path, src: Path, digest: str,
                                       method="spatial-block bootstrap on TEST; paired PR-AUC difference selected minus reference"),
                 test_taxa_seen_in_train=int(normalise_taxon(te[TAXON]).isin(seen_taxa).sum()),
                 nearshore_sensitivity=sens_meta,
+                suitability_output=suit_meta,
                 versions=dict(python=platform.python_version(), sklearn=sklearn.__version__, pandas=pd.__version__, numpy=np.__version__),
                 note=NOTE + " Test partition scored once.")
     (out / "run_metadata.json").write_text(json.dumps(meta, indent=2, default=str), encoding="utf-8")
