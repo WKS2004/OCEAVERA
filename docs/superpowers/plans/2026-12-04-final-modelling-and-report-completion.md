@@ -161,3 +161,31 @@
 - [ ] Record the group agreement on D-009 (target, domain) and on the selected model.
 - [ ] Open the PR `claude/final-modelling-completion-plan` → `pipeline/final-modelling-and-report`, then that branch → `dev`. Do not target `main`.
 - [ ] Demo video, individual learning reports, and final report assembly (group).
+
+---
+
+## Addendum (4 Dec 2026): decisions and execution setup
+
+**User decisions.** Regenerate the data (scripts 01–12); carry on if the regenerated numbers differ and update every figure (option a); drop XGBoost (Task 5 option b); the group agrees the target, domain, features, evaluation design and the selected model; push is allowed; connect the dashboard at the end; late-shift not used unless the coordinator asks.
+
+**Environment (set up with the user's authorisation).** Miniconda installed for the current user only; environment `OCEAVERA` created from conda-forge only (the Anaconda terms-of-service step was deliberately not accepted on the user's behalf). Interpreter: `C:\Users\User\miniconda3\envs\OCEAVERA\python.exe`, Python 3.14.10 (the baseline is 3.14.x). All pins in `requirements.txt` installed unchanged. Run everything with that interpreter.
+
+**New Task 0b: Windows-safe epoch parsing.** `tests/test_integration_spatial.py` has 4 failing tests on Windows: `datetime.fromtimestamp()` raises for pre-1970 values, so `parse_year` in `src/data_preparation/08_integrate_spatiotemporal_data.py` (lines ~151, ~165 and ~303) returns `None`. Retained rows (2000–2026) are unaffected, but pre-1970 records would be counted as "invalid date" instead of "before 2000". Fix by computing `datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(milliseconds=…)` (or seconds at line ~303). Done when `python -m unittest discover -s tests` passes. Record it as a short dated note in `docs/records/`; it changes no scientific rule. Must land before script 08 runs.
+
+**Agent roles and models.** The coordinator (main session) plans, sequences, commits and talks to the user. Workers and reviewers are separate agents; agents never commit (the coordinator does, after review).
+
+| Task | Worker | Reviewer |
+| --- | --- | --- |
+| T0 data regeneration (run and monitor scripts 01–12) | coordinator + sonnet when a script fails | haiku (hash, row counts, file checks) |
+| T0b date fix | sonnet | sonnet |
+| T1 refactor script 13, T2 edge-case tests | **opus** | **opus** |
+| T3 evaluation additions (bootstrap, sensitivity, error breakdown) | **opus** | **opus** |
+| T4 suitability table and map | sonnet | sonnet |
+| T6 real run: execution | coordinator | **opus** (reads results for sanity and leakage) |
+| T7 evidence records and doc updates | sonnet | **opus** (claims must match outputs) |
+| T8 notebook 09 | sonnet | sonnet; haiku runs the privacy and link greps |
+| T9 report fill-in sheet | sonnet | **opus** |
+| Final whole-branch review | n/a | **opus** |
+| Dashboard hookup (after everything) | sonnet | sonnet |
+
+Rule of thumb: opus where a mistake would put a wrong number or a leakage into the report; sonnet for ordinary implementation and writing; haiku only for mechanical checks with a pass/fail answer.
