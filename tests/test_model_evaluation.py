@@ -223,6 +223,15 @@ class EdgeCaseTests(unittest.TestCase):
             self.assertEqual(row.threshold, expected)
         self.assertTrue((val.nan_cv_fits == 0).all())
 
+    def test_cv_std_column_present(self):
+        with quiet():
+            val, _ = step13.run_comparison(self.parts, {"core_six": step13.CORE}, reduced_zoo())
+        self.assertIn("cv_pr_auc_std", val.columns)
+        rows = val.set_index("model")
+        self.assertTrue(np.isnan(rows.loc[step13.DUMMY, "cv_pr_auc_std"]))
+        lr = rows.loc["Logistic Regression", "cv_pr_auc_std"]
+        self.assertTrue(np.isfinite(lr) and lr >= 0)
+
     def test_nan_cv_fits_are_counted(self):
         # An invalid C makes every fold of that candidate fail, so its 5 fold scores are NaN.
         est = LogisticRegression(max_iter=200)
@@ -243,14 +252,117 @@ class EdgeCaseTests(unittest.TestCase):
         self.assertEqual(one_block["bootstrap_n"], 0)
 
 
+class BootstrapTests(unittest.TestCase):
+    def test_block_bootstrap_skips_single_class(self):
+        # Block "P" holds every presence row, so any resample without it is single-class and skipped.
+        blocks = np.array(["P"] * 4 + [f"N{i}" for i in range(8) for _ in range(2)])
+        y = np.array([1] * 4 + [0] * 16)
+        rng = np.random.default_rng(1)
+        s_a, s_b = rng.random(len(y)), rng.random(len(y))
+        out = step13.block_bootstrap(y, s_a, s_b, blocks, n=200)
+        self.assertGreater(out["bootstrap_n"], 0)
+        self.assertLess(out["bootstrap_n"], 200)
+        for key in ("roc_auc_ci95", "pr_auc_ci95", "pr_auc_diff_vs_ref_ci95"):
+            self.assertTrue(np.isfinite(out[key]).all(), key)
+            self.assertLessEqual(out[key][0], out[key][1], key)
+
+    def test_bootstrap_diff_zero_for_identical_scores(self):
+        df = synthetic_candidates()
+        y = df.presence_background_label.to_numpy()
+        s = np.random.default_rng(3).random(len(df))
+        out = step13.block_bootstrap(y, s, s.copy(), df.spatial_block_id.to_numpy(), n=100)
+        self.assertEqual(out["pr_auc_diff_vs_ref_ci95"], [0.0, 0.0])
+        self.assertEqual(out["bootstrap_n"], 100)
+
+    def test_block_bootstrap_omits_diff_without_reference(self):
+        df = synthetic_candidates()
+        y, s = df.presence_background_label.to_numpy(), np.random.default_rng(4).random(len(df))
+        out = step13.block_bootstrap(y, s, None, df.spatial_block_id.to_numpy(), n=50)
+        self.assertNotIn("pr_auc_diff_vs_ref_ci95", out)
+        self.assertEqual(out, step13.bootstrap_uncertainty(y, s, df.spatial_block_id.to_numpy(), n=50))
+
+    def test_block_bootstrap_none_kept_returns_nan(self):
+        out = step13.block_bootstrap(np.array([1, 1]), np.array([.9, .8]), np.array([.1, .2]), np.array(["a", "a"]), n=20)
+        self.assertEqual(out["bootstrap_n"], 0)
+        self.assertTrue(np.isnan(out["pr_auc_diff_vs_ref_ci95"]).all())
+
+
+def deep_candidates() -> pd.DataFrame:
+    """Synthetic candidates with alternating shallow/deep/NaN-depth backgrounds and some deep presences."""
+    df = synthetic_candidates()
+    bg = df.index[df.presence_background_label == 0]
+    df.loc[bg, "eng_water_depth_m"] = np.tile([50.0, 800.0, np.nan, 150.0], len(bg) // 4 + 1)[:len(bg)]
+    pres = df.index[df.presence_background_label == 1]
+    df.loc[pres[::3], "eng_water_depth_m"] = 1500.0
+    df.loc[pres[1::3], "eng_water_depth_m"] = np.nan
+    return df
+
+
+class NearshoreSensitivityTests(unittest.TestCase):
+    def test_nearshore_drops_only_deep_backgrounds(self):
+        parts = step13.load_partitions(deep_candidates())
+        reduced = step13.nearshore_partitions(parts)
+        for k in step13.PARTITIONS:
+            before, after = parts[k], reduced[k]
+            self.assertEqual(int((after.presence_background_label == 1).sum()),
+                             int((before.presence_background_label == 1).sum()), k)
+            kept_bg = after[after.presence_background_label == 0]
+            self.assertTrue((kept_bg.eng_water_depth_m <= 200).all(), k)
+            self.assertLess(len(kept_bg), int((before.presence_background_label == 0).sum()), k)
+        with quiet():
+            res = step13.nearshore_sensitivity(parts, "Logistic Regression", "core_six", reduced_zoo())
+        self.assertEqual(list(res["row"]), ["selected model", "depth-only reference"])
+        self.assertTrue((res.n == len(reduced["test"])).all())
+        self.assertTrue((res.kept_test_presence == int((parts["test"].presence_background_label == 1).sum())).all())
+        self.assertTrue((res.kept_train_background == int((reduced["train"].presence_background_label == 0).sum())).all())
+        self.assertTrue((res.background_nan_depth == "dropped").all())
+
+    def test_nearshore_single_class_guard(self):
+        df = synthetic_candidates()
+        df.loc[(df.split == "test") & (df.presence_background_label == 0), "eng_water_depth_m"] = 1000.0
+        parts = step13.load_partitions(df)
+        with self.assertRaisesRegex(ValueError, "single class"):
+            step13.nearshore_sensitivity(parts, "Logistic Regression", "core_six", reduced_zoo())
+
+
+class ErrorBreakdownTests(unittest.TestCase):
+    def test_error_breakdown_flags_unseen(self):
+        parts = step13.load_partitions(synthetic_candidates())
+        te = parts["test"].copy()
+        te.loc[te.index[:4], "target_taxon_key"] = "AphiaID:999999"
+        te.loc[te.index[4:], "analysis_period"] = "2020-2026"
+        y = step13.labels(te)
+        s = np.linspace(0, 1, len(te))
+        seen = set(parts["train"]["target_taxon_key"])
+        out = step13.error_breakdown(te, y, s, .5, seen)
+        self.assertEqual(list(out.columns), ["group", "value", "n", "n_presence", "precision", "recall", "f1", "roc_auc"])
+        flags = out[out.group == "taxon_seen_in_train"].set_index("value")
+        self.assertEqual(set(flags.index), {True, False})
+        self.assertEqual(int(flags.loc[False, "n"]), 4)
+        self.assertEqual(int(flags.loc[True, "n"]), len(te) - 4)
+        periods = out[out.group == "analysis_period"]
+        self.assertEqual(set(periods.value), {"2010-2019", "2020-2026"})
+        self.assertEqual(int(periods.n.sum()), len(te))
+
+    def test_error_breakdown_single_class_group_has_nan_auc(self):
+        parts = step13.load_partitions(synthetic_candidates())
+        te = parts["test"].copy()
+        te.loc[te.presence_background_label == 1, "target_taxon_key"] = "AphiaID:999999"
+        out = step13.error_breakdown(te, step13.labels(te), np.linspace(0, 1, len(te)), .5,
+                                     set(parts["train"]["target_taxon_key"]))
+        flags = out[out.group == "taxon_seen_in_train"].set_index("value")
+        self.assertTrue(np.isnan(flags.loc[False, "roc_auc"]) and np.isnan(flags.loc[True, "roc_auc"]))
+
+
 class SmokeRunTests(unittest.TestCase):
     def test_smoke_run_writes_outputs(self):
         with tempfile.TemporaryDirectory() as tmp:
             src, out = Path(tmp) / "candidates.parquet", Path(tmp) / "out"
-            synthetic_candidates().to_parquet(src, index=False)
+            deep_candidates().to_parquet(src, index=False)
             with mock.patch.object(step13, "model_zoo", reduced_zoo), quiet():
                 step13.main(["--input", str(src), "--out", str(out)])
-            for name in ("validation_metrics.csv", "test_metrics.csv", "run_metadata.json"):
+            for name in ("validation_metrics.csv", "test_metrics.csv", "run_metadata.json",
+                         "sensitivity_nearshore_metrics.csv", "test_errors_by_group.csv"):
                 self.assertTrue((out / name).exists(), name)
             self.assertEqual(len(pd.read_csv(out / "test_metrics.csv")), 3)
             self.assertEqual(len(pd.read_csv(out / "validation_metrics.csv")), 2 * len(step13.FEATURE_SETS))
@@ -258,6 +370,29 @@ class SmokeRunTests(unittest.TestCase):
             self.assertEqual(meta["input_sha256"], step13.check_fingerprint(src, strict=False))
             self.assertEqual(meta["rows"], {"train": 32, "validation": 6, "test": 10})
             self.assertIn("relative suitability", meta["note"])
+            self.assertIn("cv_pr_auc_std", pd.read_csv(out / "validation_metrics.csv").columns)
+            unc = meta["test_uncertainty"]
+            for key in ("roc_auc_ci95", "pr_auc_ci95", "pr_auc_diff_vs_ref_ci95", "bootstrap_n"):
+                self.assertIn(key, unc)
+            self.assertGreater(unc["bootstrap_n"], 0)
+            self.assertEqual(meta["nearshore_sensitivity"]["status"], "completed")
+            self.assertEqual(meta["nearshore_sensitivity"]["background_nan_depth"], "dropped")
+            self.assertEqual(len(pd.read_csv(out / "sensitivity_nearshore_metrics.csv")), 2)
+            errors = pd.read_csv(out / "test_errors_by_group.csv")
+            self.assertEqual(set(errors.group), {"analysis_period", "taxon_seen_in_train"})
+
+    def test_smoke_run_reports_skipped_nearshore(self):
+        df = synthetic_candidates()
+        df.loc[(df.split == "test") & (df.presence_background_label == 0), "eng_water_depth_m"] = 1000.0
+        with tempfile.TemporaryDirectory() as tmp:
+            src, out = Path(tmp) / "candidates.parquet", Path(tmp) / "out"
+            df.to_parquet(src, index=False)
+            with mock.patch.object(step13, "model_zoo", reduced_zoo), quiet():
+                step13.main(["--input", str(src), "--out", str(out)])
+            meta = json.loads((out / "run_metadata.json").read_text(encoding="utf-8"))
+            self.assertEqual(meta["nearshore_sensitivity"]["status"], "skipped")
+            self.assertFalse((out / "sensitivity_nearshore_metrics.csv").exists())
+            self.assertTrue((out / "test_metrics.csv").exists())
 
     def test_strict_main_exits_on_fingerprint_mismatch(self):
         with tempfile.TemporaryDirectory() as tmp:

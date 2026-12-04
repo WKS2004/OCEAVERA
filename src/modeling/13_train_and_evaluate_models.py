@@ -58,6 +58,10 @@ DEPTH_ONLY = ["eng_water_depth_m", "eng_log1p_water_depth"]
 REQUIRED_COLUMNS = [TARGET, TAXON, SPLIT, BLOCK, GRID] + sorted(set(sum(FEATURE_SETS.values(), [])))
 DUMMY = "Dummy baseline"
 MISSING_TAXON = "AphiaID:missing"
+DEPTH = "eng_water_depth_m"
+PERIOD = "analysis_period"
+PRESENCE_POLICY = "all presence rows kept, including deep ones; only background rows are restricted"
+NEARSHORE_MAX_DEPTH_M = 200.0
 NOTE = "Scores are relative suitability for presence/background labels, not occurrence probabilities."
 
 
@@ -157,15 +161,18 @@ def labels(part: pd.DataFrame) -> np.ndarray:
 def fit_candidate(est, grid: dict, scaled: bool, cols: list[str], train: pd.DataFrame):
     """Fit one model family on TRAIN, tuning with GroupKFold(5) on spatial blocks when a grid is given.
 
-    Returns ``(fitted pipeline, mean CV PR-AUC or NaN, best params, number of NaN fold scores)``.
+    Returns ``(fitted pipeline, mean CV PR-AUC, best params, number of NaN fold scores, CV PR-AUC std)``.
+    The mean and the standard deviation describe the selected grid point across the grouped-block folds;
+    both are NaN when no grid is tuned (the dummy baseline).
     """
     pipe = Pipeline([("prep", preprocessor(cols, scaled)), ("clf", clone(est))])
     X, y = train[cols + [TAXON]], labels(train)
     if not grid:
-        return pipe.fit(X, y), np.nan, {}, 0
+        return pipe.fit(X, y), np.nan, {}, 0, np.nan
     gs = GridSearchCV(pipe, grid, cv=GroupKFold(n_splits=5), scoring="average_precision", n_jobs=1, refit=True)
     gs.fit(X, y, groups=train[BLOCK])
-    return gs.best_estimator_, gs.best_score_, gs.best_params_, count_nan_cv(gs.cv_results_)
+    cv_std = float(gs.cv_results_["std_test_score"][gs.best_index_])
+    return gs.best_estimator_, gs.best_score_, gs.best_params_, count_nan_cv(gs.cv_results_), cv_std
 
 
 def count_nan_cv(cv_results: dict) -> int:
@@ -182,13 +189,13 @@ def run_comparison(parts: dict[str, pd.DataFrame], feature_sets: dict[str, list[
     rows, fitted = [], {}
     for fs, cols in feature_sets.items():
         for name, (est, grid, scaled) in zoo.items():
-            best, cvscore, params, nan_fits = fit_candidate(est, grid, scaled, cols, tr)
+            best, cvscore, params, nan_fits, cv_std = fit_candidate(est, grid, scaled, cols, tr)
             if nan_fits:
                 print(f"NOTE: {name} [{fs}] has {nan_fits} NaN cross-validation fold score(s)", flush=True)
             sv = score(best, va[cols + [TAXON]])
             thr = best_threshold(yva, sv)
             m = metrics(yva, sv, thr)
-            m.update(model=name, feature_set=fs, cv_pr_auc_train_blocks=cvscore, nan_cv_fits=nan_fits,
+            m.update(model=name, feature_set=fs, cv_pr_auc_train_blocks=cvscore, cv_pr_auc_std=cv_std, nan_cv_fits=nan_fits,
                      best_params=json.dumps(params, default=str))
             rows.append(m)
             fitted[(name, fs)] = (best, cols, thr)
@@ -227,21 +234,131 @@ def evaluate_test(te: pd.DataFrame, entries: list[tuple[str, np.ndarray, float]]
     return pd.DataFrame(rows)
 
 
-def bootstrap_uncertainty(y: np.ndarray, s: np.ndarray, blocks: np.ndarray, n: int = 500, seed: int = SEED) -> dict:
-    """Spatial-block bootstrap of ROC-AUC and PR-AUC; single-class resamples are skipped."""
+def block_bootstrap(y: np.ndarray, s_a: np.ndarray, s_b: np.ndarray | None, blocks: np.ndarray,
+                    n: int = 500, seed: int = SEED) -> dict:
+    """Spatial-block bootstrap of ROC-AUC and PR-AUC for ``s_a``, with an optional paired PR-AUC difference.
+
+    Whole spatial blocks are resampled with replacement. A resample holding a single class is skipped, so
+    ``bootstrap_n`` is the number of kept resamples (CIs are NaN and ``bootstrap_n`` is 0 when none is kept).
+    When ``s_b`` is given, ``pr_auc_diff_vs_ref_ci95`` is the 95% interval of PR-AUC(``s_a``) minus
+    PR-AUC(``s_b``) computed on the same resampled rows; the key is omitted when ``s_b`` is None.
+    This describes already-scored predictions; it plays no part in model selection.
+    """
+    y, s_a, blocks = np.asarray(y), np.asarray(s_a), np.asarray(blocks)
+    s_b = None if s_b is None else np.asarray(s_b)
     rng = np.random.default_rng(seed)
     uniq = pd.unique(blocks)
+    members = {b: np.flatnonzero(blocks == b) for b in uniq}
     boots = []
     for _ in range(n):
         pick = rng.choice(uniq, len(uniq))
-        idx = np.concatenate([np.flatnonzero(blocks == b) for b in pick])
-        if len(set(y[idx])) == 2:
-            boots.append((roc_auc_score(y[idx], s[idx]), average_precision_score(y[idx], s[idx])))
+        idx = np.concatenate([members[b] for b in pick])
+        if len(set(y[idx])) < 2:
+            continue
+        pr_a = average_precision_score(y[idx], s_a[idx])
+        row = [roc_auc_score(y[idx], s_a[idx]), pr_a]
+        if s_b is not None:
+            row.append(pr_a - average_precision_score(y[idx], s_b[idx]))
+        boots.append(row)
+    keys = ["roc_auc_ci95", "pr_auc_ci95"] + (["pr_auc_diff_vs_ref_ci95"] if s_b is not None else [])
     if not boots:
-        return {"roc_auc_ci95": [np.nan, np.nan], "pr_auc_ci95": [np.nan, np.nan], "bootstrap_n": 0}
-    b = np.array(boots)
-    return {"roc_auc_ci95": np.percentile(b[:, 0], [2.5, 97.5]).tolist(),
-            "pr_auc_ci95": np.percentile(b[:, 1], [2.5, 97.5]).tolist(), "bootstrap_n": len(b)}
+        out = {k: [np.nan, np.nan] for k in keys}
+    else:
+        b = np.array(boots)
+        out = {k: np.percentile(b[:, i], [2.5, 97.5]).tolist() for i, k in enumerate(keys)}
+    out["bootstrap_n"] = len(boots)
+    return out
+
+
+def bootstrap_uncertainty(y: np.ndarray, s: np.ndarray, blocks: np.ndarray, n: int = 500, seed: int = SEED) -> dict:
+    """Unpaired form of :func:`block_bootstrap` (ROC-AUC and PR-AUC intervals for one score vector)."""
+    return block_bootstrap(y, s, None, blocks, n=n, seed=seed)
+
+
+def nearshore_partitions(parts: dict[str, pd.DataFrame], max_depth_m: float = NEARSHORE_MAX_DEPTH_M
+                         ) -> dict[str, pd.DataFrame]:
+    """Drop BACKGROUND rows deeper than ``max_depth_m`` in every partition; keep every presence row.
+
+    A background row whose ``eng_water_depth_m`` is NaN cannot be shown to be nearshore, so it is treated
+    conservatively as not nearshore and dropped. Raises ``ValueError`` if any reduced partition is left
+    with a single class.
+    """
+    reduced = {}
+    for k in PARTITIONS:
+        p = parts[k]
+        keep = (p[TARGET].astype(int) == 1) | (p[DEPTH].notna() & (p[DEPTH] <= max_depth_m))
+        reduced[k] = p[keep].reset_index(drop=True)
+    single = [k for k, v in reduced.items() if v[TARGET].nunique() < 2]
+    if single:
+        raise ValueError(f"Nearshore sensitivity (backgrounds <= {max_depth_m:g} m) leaves a single class in: {single}")
+    return reduced
+
+
+def nearshore_sensitivity(parts: dict[str, pd.DataFrame], model_name: str, feature_set: str, zoo: dict,
+                          max_depth_m: float = NEARSHORE_MAX_DEPTH_M) -> pd.DataFrame:
+    """Robustness check: refit on nearshore-restricted backgrounds and score the reduced TEST once.
+
+    Uses :func:`nearshore_partitions` (background rows with NaN depth are dropped). The selected model
+    family is refitted with its own grid (GroupKFold on spatial blocks inside the reduced TRAIN), its
+    threshold is chosen on the reduced VALIDATION, and the reduced TEST is scored once; the depth-only
+    reference is treated the same way. The result is reported beside the main result and never feeds
+    back into model selection.
+    """
+    reduced = nearshore_partitions(parts, max_depth_m)
+    va, te = reduced["validation"], reduced["test"]
+    yva, yte = labels(va), labels(te)
+    est, grid, scaled = zoo[model_name]
+    cols = FEATURE_SETS[feature_set]
+    best, _, params, _, _ = fit_candidate(est, grid, scaled, cols, reduced["train"])
+    thr = best_threshold(yva, score(best, va[cols + [TAXON]]))
+    dp, dthr = fit_depth_reference(reduced)
+    counts = {}
+    for k in PARTITIONS:
+        y = labels(reduced[k])
+        counts[f"kept_{k}_presence"] = int((y == 1).sum())
+        counts[f"kept_{k}_background"] = int((y == 0).sum())
+        counts[f"dropped_{k}_background"] = int((labels(parts[k]) == 0).sum() - (y == 0).sum())
+    rows = []
+    for label, fs, s, t_, prm in (("selected model", feature_set, score(best, te[cols + [TAXON]]), thr, params),
+                                  ("depth-only reference", "depth_only", score(dp, te[DEPTH_ONLY]), dthr, {})):
+        m = metrics(yte, s, t_)
+        rows.append(dict(analysis="nearshore_backgrounds", row=label, model=model_name if label == "selected model"
+                         else "Logistic Regression (depth only)", feature_set=fs, max_depth_m=float(max_depth_m),
+                         background_nan_depth="dropped",
+                         presence_rows_policy=PRESENCE_POLICY, **m, best_params=json.dumps(prm, default=str), **counts))
+    return pd.DataFrame(rows)
+
+
+def _group_metrics(y: np.ndarray, s: np.ndarray, thr: float) -> dict:
+    n, n_pos = len(y), int((y == 1).sum())
+    if n == 0:
+        return dict(n=0, n_presence=0, precision=np.nan, recall=np.nan, f1=np.nan, roc_auc=np.nan)
+    pred = (s >= thr).astype(int)
+    return dict(n=int(n), n_presence=n_pos, precision=precision_score(y, pred, zero_division=0),
+                recall=recall_score(y, pred, zero_division=0) if n_pos else np.nan,
+                f1=f1_score(y, pred, zero_division=0) if n_pos else np.nan,
+                roc_auc=roc_auc_score(y, s) if 0 < n_pos < n else np.nan)
+
+
+def error_breakdown(te: pd.DataFrame, y: np.ndarray, s: np.ndarray, thr: float, seen_taxa: set[str]) -> pd.DataFrame:
+    """Test-set error patterns by ``analysis_period`` and by whether the row's taxon occurs in TRAIN.
+
+    Background rows take the flag of their own ``target_taxon_key``. Both ``taxon_seen_in_train`` values are
+    always reported (n = 0 and NaN metrics if a group is empty). ROC-AUC is NaN for a single-class group;
+    recall and F1 are NaN for a group with no presence row.
+    """
+    y, s = np.asarray(y), np.asarray(s)
+    rows = []
+    if PERIOD in te.columns:
+        period = te[PERIOD].astype(object).where(te[PERIOD].notna(), "missing").astype(str).to_numpy()
+        for v in sorted(set(period)):
+            mask = period == v
+            rows.append(dict(group=PERIOD, value=v, **_group_metrics(y[mask], s[mask], thr)))
+    seen = normalise_taxon(te[TAXON]).isin(set(seen_taxa)).to_numpy()
+    for v in (True, False):
+        mask = seen == v
+        rows.append(dict(group="taxon_seen_in_train", value=v, **_group_metrics(y[mask], s[mask], thr)))
+    return pd.DataFrame(rows, columns=["group", "value", "n", "n_presence", "precision", "recall", "f1", "roc_auc"])
 
 
 def validation_importance(pipe, va: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
@@ -310,7 +427,8 @@ def main(argv: list[str] | None = None) -> None:
 def _evaluate(parts: dict[str, pd.DataFrame], out: Path, src: Path, digest: str, expected: str | None) -> None:
     va, te = parts["validation"], parts["test"]
     yte = labels(te)
-    val, fitted = run_comparison(parts, FEATURE_SETS, model_zoo())
+    zoo = model_zoo()
+    val, fitted = run_comparison(parts, FEATURE_SETS, zoo)
     val.to_csv(out / "validation_metrics.csv", index=False)
     # model selection on validation only (the dummy baseline is excluded)
     sel_key = select_model(val)
@@ -326,7 +444,18 @@ def _evaluate(parts: dict[str, pd.DataFrame], out: Path, src: Path, digest: str,
                               (DUMMY, score(dummy, te[CORE + [TAXON]]), dthr0)],
                          selected_has_proba=hasattr(best, "predict_proba"))
     test.to_csv(out / "test_metrics.csv", index=False)
-    ci = bootstrap_uncertainty(yte, ste, te[BLOCK].to_numpy())
+    # descriptions of the already-scored TEST predictions (no influence on selection)
+    ci = block_bootstrap(yte, ste, sdp, te[BLOCK].to_numpy())
+    seen_taxa = set(normalise_taxon(parts["train"][TAXON]))
+    error_breakdown(te, yte, ste, thr, seen_taxa).to_csv(out / "test_errors_by_group.csv", index=False)
+    try:
+        sens = nearshore_sensitivity(parts, sel.model, sel.feature_set, zoo)
+        sens.to_csv(out / "sensitivity_nearshore_metrics.csv", index=False)
+        sens_meta = dict(status="completed", max_depth_m=NEARSHORE_MAX_DEPTH_M, background_nan_depth="dropped",
+                         presence_rows_policy=PRESENCE_POLICY, file="sensitivity_nearshore_metrics.csv")
+    except ValueError as exc:
+        print(f"WARNING: nearshore sensitivity skipped: {exc}", file=sys.stderr)
+        sens_meta = dict(status="skipped", reason=str(exc), max_depth_m=NEARSHORE_MAX_DEPTH_M)
     imp = validation_importance(best, va, cols)
     imp.to_csv(out / "permutation_importance_validation.csv", index=False)
     pd.DataFrame({"sample_id": te.get("sample_id", pd.Series(range(len(te)))), "label": yte, "score": ste,
@@ -338,7 +467,10 @@ def _evaluate(parts: dict[str, pd.DataFrame], out: Path, src: Path, digest: str,
                 input_sha256_expected=expected,
                 rows={k: len(v) for k, v in parts.items()},
                 selected=dict(model=sel.model, feature_set=sel.feature_set, threshold=float(thr), best_params=sel.best_params),
-                test_uncertainty=ci,
+                test_uncertainty=dict(ci, reference="Depth-only reference (logistic regression)",
+                                      method="spatial-block bootstrap on TEST; paired PR-AUC difference selected minus reference"),
+                test_taxa_seen_in_train=int(normalise_taxon(te[TAXON]).isin(seen_taxa).sum()),
+                nearshore_sensitivity=sens_meta,
                 versions=dict(python=platform.python_version(), sklearn=sklearn.__version__, pandas=pd.__version__, numpy=np.__version__),
                 note=NOTE + " Test partition scored once.")
     (out / "run_metadata.json").write_text(json.dumps(meta, indent=2, default=str), encoding="utf-8")
