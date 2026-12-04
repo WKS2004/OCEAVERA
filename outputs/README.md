@@ -1,6 +1,19 @@
 # Generated outputs
 
-**Current state:** no figures, maps, predictions or evaluation results.
+**Current state:** `model_evaluation/` holds the results of one real run of [`13_train_and_evaluate_models.py`](../src/modeling/13_train_and_evaluate_models.py) on 4 December 2026. The input was `data/interim/model_preparation/ml_candidates.parquet` (2,446 rows by 26 columns, SHA-256 `f67130a87239cd7b23124d16b02130492238a548909b3121291cb97449dd691d`, not stored in Git). All files are small (about 0.4 MB in total) and contain no raw source payload. The files are listed below with their role; see the [model comparison](../docs/records/2026-12-04-model-comparison.md) for interpretation and the [model metadata](../docs/records/2026-12-04-model-metadata.json) for SHA-256 values.
+
+| File in `model_evaluation/` | Content |
+| --- | --- |
+| `run_metadata.json` | Seed, input fingerprint, partition sizes, selected model and threshold, test bootstrap intervals, package versions |
+| `validation_metrics.csv` | 15 candidates (5 models by 3 feature sets) on the validation partition, with grouped-block cross-validation PR-AUC and its standard deviation |
+| `test_metrics.csv` | Selected model, depth-only reference and dummy baseline, each scored once on the test partition |
+| `sensitivity_nearshore_metrics.csv` | Refit with background rows deeper than 200 m removed |
+| `test_errors_by_group.csv` | Test errors by analysis period and by taxon seen or unseen in training |
+| `permutation_importance_validation.csv`, `permutation_importance.png` | Permutation importance of the selected model on validation |
+| `test_predictions.csv`, `test_roc_pr.png`, `test_confusion_matrix.png` | Test scores and figures |
+| `suitability_predictions.csv`, `suitability_map.png` | Out-of-sample (validation and test) relative-suitability rows and map |
+
+Scores are **relative suitability** for observed presence against a sampled background, not occurrence probability; label 0 is not an absence. Regenerate with `python src/modeling/13_train_and_evaluate_models.py`.
 
 Future reviewed outputs must identify their generating notebook/code, dataset version, run/configuration and intended interpretation. Use descriptive filenames and link relevant results from dated `docs/records/` files under the [record conventions](../CONTRIBUTING.md#project-evidence-records). Maps should communicate the study domain, scale, coordinate context, score meaning and uncertainty.
 

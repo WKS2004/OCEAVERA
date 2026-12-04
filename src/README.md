@@ -26,7 +26,8 @@ repository does not store a Python environment.
 Script 12 uses scikit-learn and joblib to construct and serialize six
 **unfitted** preprocessing templates. SciPy, Narwhals and threadpoolctl are
 pinned as scikit-learn runtime dependencies. No classifier or project-data
-transformer is fitted in this stage; the future classifier stack remains open.
+transformer is fitted in Script 12. Script 13 (below) fits the classifiers
+with scikit-learn; XGBoost is not used.
 
 ## Script run order
 
@@ -342,6 +343,30 @@ The derived GeoParquet and feature-support tables belong under
 `data/interim/model_preparation/`; the summary, report and feature decision
 log are linked from the [D-058 execution record](../docs/records/2026-10-16-feature-preprocessing-report.md).
 
+### Script 13 — model training and evaluation
+
+[`13_train_and_evaluate_models.py`](modeling/13_train_and_evaluate_models.py)
+reads `data/interim/model_preparation/ml_candidates.parquet` (2,446 rows by 26
+columns after the 4 December 2026 regeneration) and checks its SHA-256
+fingerprint. It fits a dummy baseline and Logistic Regression, Random Forest,
+Gradient Boosting and an RBF SVM on three feature sets, tunes with
+`GroupKFold(5)` on spatial blocks inside the training partition, selects the
+model, feature set and threshold on validation only, and scores the test
+partition once. It also writes a depth-only reference, a paired spatial-block
+bootstrap, a nearshore sensitivity run, errors by group and an out-of-sample
+relative-suitability table and map. Scores are relative suitability, not
+occurrence probability. Run it from the repository root with the `OCEAVERA`
+environment:
+
+```text
+python src/modeling/13_train_and_evaluate_models.py [--input PATH] [--out DIR] [--strict]
+```
+
+Results are in [`outputs/model_evaluation/`](../outputs/README.md). The design
+is recorded in [D-059](../docs/records/2026-12-04-decision-evaluation-design.md)
+and the results in the [model comparison](../docs/records/2026-12-04-model-comparison.md).
+Its tests are in `tests/test_model_evaluation.py`.
+
 Progress and concise results are printed to the console. Detailed machine-readable evidence stays in docs/records/. Optional path overrides and Script 08's read-only preflight remain available:
 
 ```bash
@@ -364,7 +389,7 @@ the current API/CSV method. The acquisition scripts do not select species,
 construct targets or model observations. Scripts 08–09 integrate and screen spatial records; Script 10 preserves every Policy B row and adds one source-matched sampled-background row per observation in a long-format table.
 
 Keep later modelling, feature preparation and evaluation logic here only as
-those stages are authorised. The Script 10 candidate is for later scientific review, not an approved target or ready-to-train table.
+those stages are authorised; Script 13 is the current modelling stage. The Script 10 candidate is for later scientific review, not an approved target or ready-to-train table.
 Keep notebooks focused on explanation and analysis rather than duplicated
 implementation.
 

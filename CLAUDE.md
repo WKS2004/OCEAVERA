@@ -14,11 +14,11 @@ Guidance for Claude Code in this repository. The universal agent rules live in [
 ## Current work stream
 
 - Remaining work is tracked in [TODO.md](TODO.md); the detailed plan is [docs/superpowers/plans/2026-12-04-final-modelling-and-report-completion.md](docs/superpowers/plans/2026-12-04-final-modelling-and-report-completion.md).
-- Stages 01–12 (acquisition → feature preparation) are merged into `dev`. Script 13 (`src/modeling/13_train_and_evaluate_models.py`) exists but has never been run on real data and has no tests.
+- Stages 01–12 (acquisition → feature preparation) are merged into `dev`. Script 13 (`src/modeling/13_train_and_evaluate_models.py`) is tested (`tests/test_model_evaluation.py`) and was run on the regenerated data on 4 December 2026; outputs are in `outputs/model_evaluation/` and the evidence records are dated 2026-12-04 under `docs/records/` (D-059, D-060). Remaining agent work is T8 (notebook 09) and T9 (report fill-in sheet).
 
 ## Local data
 
-- `data/` holds only `.gitkeep` markers in this checkout. Script 13 needs `data/interim/model_preparation/ml_candidates.parquet` (2,308 × 26). Its recorded SHA-256 is `a7fceef9b925eda28bfc6ca9d3e00ddbe9a554aca2617ee31b1dfe0e3c47c148` in `docs/records/2026-10-16-feature-preprocessing-summary.json`. Verify the fingerprint before using a copy.
+- `data/` holds only `.gitkeep` markers in a fresh checkout. Script 13 needs `data/interim/model_preparation/ml_candidates.parquet` (2,446 × 26, regenerated from fresh OBIS data on 4 December 2026; the earlier 2,308 × 26 table is superseded). Its recorded SHA-256 is `f67130a87239cd7b23124d16b02130492238a548909b3121291cb97449dd691d` in `docs/records/2026-10-16-feature-preprocessing-summary.json`. Verify the fingerprint before using a copy.
 - Regenerating it means running scripts 01–12 in order, including network downloads (OBIS ~43 MB, Bio-ORACLE ~4 GB). Ask before starting downloads.
 
 ## Commands

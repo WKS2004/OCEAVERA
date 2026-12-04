@@ -9,24 +9,24 @@ Status on 4 December 2026, from the repository docs, the initial submission (17 
 
 ## Blocker
 
-- [ ] **T0 — Regenerate `ml_candidates.parquet`** by running scripts 01–12 (in progress; environment `OCEAVERA` ready). Numbers will differ from the 12 Oct draft if OBIS changed: update every figure. Not expected to match the D-058 SHA-256.
+- [x] **T0 — Regenerate `ml_candidates.parquet`** by running scripts 01–12 (done 4 December 2026; fresh OBIS download of 34,173 raw / 33,611 cleaned records). The table is now 2,446 × 26 with SHA-256 `f67130a87239cd7b23124d16b02130492238a548909b3121291cb97449dd691d`; the 12 Oct draft numbers are superseded.
 
 ## Agent tasks (this branch)
 
-- [ ] **T0b** — Fix Windows-unsafe epoch parsing in script 08 (4 failing tests).
-- [ ] **T1** — Make script 13 testable: split `main()` into functions; replace `assert` leakage checks with `ValueError`; add a fingerprint check.
-- [ ] **T2** — Unit tests for script 13 on synthetic data: unseen taxa, all-null column, constant scores, leakage refusal, end-to-end smoke run.
-- [ ] **T3** — Evaluation additions: CV fold std, paired selected-vs-depth-only bootstrap, nearshore (≤200 m) sensitivity run, test errors by period and by seen/unseen taxon.
-- [ ] **T4** — Suitability output: out-of-sample prediction table and score map; export for the `ui/output-ui` dashboard.
-- [ ] **T5** — Remove the optional XGBoost branch from script 13 (decided: drop).
-- [ ] **T6** — Run script 13 on the real data; keep outputs and run metadata.
-- [ ] **T7** — Evidence records: evaluation design (D-059), model comparison, recommendations and limitations, problem-framing canvas, model metadata JSON; update the decision register, readiness, PROJECT_REQUIREMENTS status and the READMEs.
+- [x] **T0b** — Fix Windows-unsafe epoch parsing in script 08 (4 failing tests).
+- [x] **T1** — Make script 13 testable: split `main()` into functions; replace `assert` leakage checks with `ValueError`; add a fingerprint check.
+- [x] **T2** — Unit tests for script 13 on synthetic data: unseen taxa, all-null column, constant scores, leakage refusal, end-to-end smoke run.
+- [x] **T3** — Evaluation additions: CV fold std, paired selected-vs-depth-only bootstrap, nearshore (≤200 m) sensitivity run, test errors by period and by seen/unseen taxon.
+- [x] **T4** — Suitability output: out-of-sample prediction table and score map; export for the `ui/output-ui` dashboard.
+- [x] **T5** — Remove the optional XGBoost branch from script 13 (decided: drop).
+- [x] **T6** — Run script 13 on the real data; keep outputs and run metadata.
+- [x] **T7** — Evidence records: evaluation design (D-059), model comparison, recommendations and limitations, problem-framing canvas, model metadata JSON; update the decision register, readiness, PROJECT_REQUIREMENTS status and the READMEs.
 - [ ] **T8** — Branch notebook `notebooks/branch_work/09_pipeline_final_modelling_and_report.ipynb` (read-only, offline, executed).
 - [ ] **T9** — Final-report fill-in sheet: the value for every PENDING placeholder in the draft, plus corrections.
 
 ## Human-only tasks (cannot be done by an agent)
 
-- [ ] Group agreement on target, domain, features and evaluation (D-009 is still open); record it.
+- [ ] Group agreement on target, domain, features, evaluation and the selected model: reported by the user on 4 December 2026 and recorded as such in D-059/D-060; the group still needs to confirm it in writing.
 - [ ] Confirm the acting contributor's identity so AI-usage logs can be written.
 - [ ] Update the final-report document (kept outside the repo) from the T9 sheet; add the repository URL.
 - [ ] Record the three-minute YouTube demo.

@@ -1,0 +1,108 @@
+{
+  "schema_version": 2,
+  "record_status": "completed from one real run; group agreement reported by the user, not independently evidenced",
+  "model_id": "logistic-regression-domain-expanded-d060",
+  "dataset_id": "ml_candidates.parquet",
+  "created_at": "2026-12-04",
+  "code_revision_or_worktree_state": "branch claude/final-modelling-completion-plan, script src/modeling/13_train_and_evaluate_models.py",
+  "environment_record": "Python 3.14.10, scikit-learn 1.9.1, pandas 3.0.6, NumPy 2.5.4 (outputs/model_evaluation/run_metadata.json)",
+  "algorithm": "Logistic Regression (scikit-learn) with unknown-safe one-hot target-taxon condition",
+  "features": [
+    "bio_oracle__thetao_mean__depthsurf",
+    "bio_oracle__so_mean__depthsurf",
+    "bio_oracle__o2_mean__depthsurf",
+    "bio_oracle__ph_mean__depthsurf",
+    "bio_oracle__chl_mean__depthsurf",
+    "bio_oracle__bathymetry_mean__benthic",
+    "eng_water_depth_m",
+    "eng_log1p_water_depth",
+    "eng_temperature_salinity_interaction",
+    "bio_oracle__no3_mean__depthsurf",
+    "bio_oracle__po4_mean__depthsurf",
+    "bio_oracle__slope__benthic",
+    "bio_oracle__mlotst_mean__depthsurf",
+    "target_taxon_key (categorical)"
+  ],
+  "feature_set": "domain_expanded",
+  "preprocessing_artefact": "in-pipeline median imputation, standard scaling and one-hot encoding fitted on training rows only; no serialised model artefact is stored",
+  "hyperparameters": {
+    "C": 0.1,
+    "max_iter": 3000,
+    "decision_threshold": 0.7484562035224376,
+    "threshold_rule": "maximise F1 on validation"
+  },
+  "random_seeds": [
+    20261026
+  ],
+  "validation_design_record": "docs/records/2026-12-04-decision-evaluation-design.md",
+  "comparison_record": "docs/records/2026-12-04-model-comparison.md",
+  "selection_record": "docs/records/2026-12-04-decision-selected-model.md",
+  "metrics_and_partition_ids": [
+    {
+      "partition": "validation",
+      "source": "outputs/model_evaluation/validation_metrics.csv",
+      "rows": 334,
+      "role": "model, feature-set and threshold selection"
+    },
+    {
+      "partition": "test",
+      "source": "outputs/model_evaluation/test_metrics.csv",
+      "rows": 375,
+      "role": "single final scoring"
+    },
+    {
+      "partition": "test",
+      "source": "outputs/model_evaluation/run_metadata.json#test_uncertainty",
+      "role": "spatial-block bootstrap, 500 resamples"
+    },
+    {
+      "partition": "test (nearshore backgrounds only)",
+      "source": "outputs/model_evaluation/sensitivity_nearshore_metrics.csv",
+      "role": "sensitivity check"
+    },
+    {
+      "partition": "test",
+      "source": "outputs/model_evaluation/test_errors_by_group.csv",
+      "role": "errors by period and seen/unseen taxon"
+    }
+  ],
+  "partition_rows": {
+    "train": 1737,
+    "validation": 334,
+    "test": 375
+  },
+  "score_interpretation": "Relative suitability for presence versus sampled background; not occurrence probability. Label 0 is a sampled background, not a confirmed absence.",
+  "geographic_and_environmental_domain": "OBIS Area 230 (Sri Lanka) marine water; analysis periods 2000-2009, 2010-2019, 2020-2026; Bio-ORACLE decadal summaries",
+  "limitations": [
+    "very wide test intervals (40 test spatial blocks, 21 distinct presence cells)",
+    "depth alone gives test ROC-AUC 0.9707 and PR-AUC 0.9818; margin of selected model is small",
+    "nearshore sensitivity kept only 10 test background rows",
+    "OBIS sampling effort bias",
+    "no calibration or occurrence-probability claim"
+  ],
+  "acceptance_status": "accepted by the group as reported by the user on 2026-12-04",
+  "acceptance_evidence": "user report in the working session; no written group approval or lecturer approval stored in the repository",
+  "artefact_format": "CSV, PNG and JSON evaluation outputs; no serialised model file",
+  "serialization_library_and_version": null,
+  "artefact_location": "outputs/model_evaluation/",
+  "fingerprint_algorithm": "SHA-256",
+  "fingerprint_value": "f67130a87239cd7b23124d16b02130492238a548909b3121291cb97449dd691d",
+  "fingerprint_subject": "data/interim/model_preparation/ml_candidates.parquet (input table, 2,446 rows x 26 columns; matches input_sha256 in run_metadata.json and the Script 12 summary)",
+  "output_fingerprints": {
+    "permutation_importance.png": "8687e278ec658cf3a21e9c2754c331ade78315cd8d645f35ce2ceff06252edb7",
+    "permutation_importance_validation.csv": "93556009fc5ee6a380b4b0d6ec8683a20b9801f0312e8347430610d94d3b15e3",
+    "run_metadata.json": "1fd42d2f34140025123f729a7812da6c4d4e6cc8abc7c05fdfcd25cedd462d35",
+    "sensitivity_nearshore_metrics.csv": "567c570809c89387bea5ddcae02fa9de55e01cc09b3427eddac41309c92488ac",
+    "suitability_map.png": "13a155c6fb7daf7b94319fb66ce4f8b0e27e1d2e0c71973f22107d35c60a8fe2",
+    "suitability_predictions.csv": "e78b7897a0fd822895549d4876ba72b98e107f422f50d85287bb619167c106e0",
+    "test_confusion_matrix.png": "876f381b68316bbb4ba30663cfad9c49bfdd8ba88fb2bb10a929356f7a38fca1",
+    "test_errors_by_group.csv": "98548d32deec6ae625d095c52623ef1c287d0452fc241f5b543bf30244822fce",
+    "test_metrics.csv": "e5ff0c516f6c4f82746943ac534d093492dbf765e3414d82108374df784b0310",
+    "test_predictions.csv": "f8e3f19f1a217ab1fed5b321046b94ccefa2db18befc39431ca02ccc77338048",
+    "test_roc_pr.png": "4ff338dfa560c01f633349039de77964f1de591c84b69f0136687f018d3e017e",
+    "validation_metrics.csv": "7f88643ce5d9a8068fb25fb9e6a4519632e9663123cb588bc0900d5de54bd7fa"
+  },
+  "script_fingerprint": {
+    "src/modeling/13_train_and_evaluate_models.py": "f282b8a2033aba7fee88107008def5fdea74f0cd302588e75d345df255bd97c4"
+  }
+}
