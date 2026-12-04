@@ -346,5 +346,33 @@ class PolicyBCountGuardTests(unittest.TestCase):
             output.write_bytes(b"changed after the recorded run")
             self.assertFalse(stage.recognised_previous_output((6200, 527), output, report))
 
+class ArchiveManifestAbsentPayloadTests(unittest.TestCase):
+    def write_manifest(self, folder: Path, payload: Path, sha: str, size: int) -> Path:
+        path = folder / "manifest.json"
+        path.write_text(json.dumps({"format": "x", "files": [{
+            "archive_path": payload.relative_to(stage.ROOT).as_posix(), "bytes": size, "sha256": sha}]}),
+            encoding="utf-8")
+        return path
+
+    def test_absent_payload_is_reported_only_when_allowed(self) -> None:
+        with tempfile.TemporaryDirectory(dir=stage.ROOT) as directory:
+            folder = Path(directory)
+            manifest = self.write_manifest(folder, folder / "missing.bin", "0" * 64, 1)
+            with self.assertRaises(FileNotFoundError):
+                stage.verify_archive_manifest(manifest)
+            result = stage.verify_archive_manifest(manifest, allow_absent_payload=True)
+            self.assertEqual(result["files_verified"], 0)
+            self.assertIn("absent", result["status"])
+
+    def test_present_payload_with_wrong_hash_still_fails(self) -> None:
+        with tempfile.TemporaryDirectory(dir=stage.ROOT) as directory:
+            folder = Path(directory)
+            payload = folder / "payload.bin"
+            payload.write_bytes(b"abc")
+            manifest = self.write_manifest(folder, payload, "0" * 64, 3)
+            with self.assertRaises(AssertionError):
+                stage.verify_archive_manifest(manifest, allow_absent_payload=True)
+
+
 if __name__ == "__main__":
     unittest.main()

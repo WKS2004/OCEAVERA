@@ -1,24 +1,29 @@
 target_taxon_key,original_records,distinct_occupied_cells,active_periods,distinct_cell_periods,eligible_source_records,eligible_distinct_cells,eligible_cell_periods,reported_name,records_2000-2009,distinct_cells_2000-2009,records_2010-2019,distinct_cells_2010-2019,records_2020-2026,distinct_cells_2020-2026
-AphiaID:343936,211,71,2,96,190,59,81,Pelecanus philippensis,0,0,49,30,162,66
-AphiaID:137206,114,65,3,75,110,61,71,Chelonia mydas,13,13,24,20,77,42
-AphiaID:220293,83,62,2,66,80,59,63,Lepidochelys olivacea,0,0,41,35,42,31
-AphiaID:137109,82,32,3,38,79,29,35,Stenella longirostris,2,2,19,11,61,25
-AphiaID:137207,24,18,3,19,23,17,18,Eretmochelys imbricata,1,1,6,5,17,13
+AphiaID:343936,239,74,2,100,209,62,84,Pelecanus philippensis,0,0,63,32,176,68
+AphiaID:137206,124,66,3,76,118,61,71,Chelonia mydas,13,13,28,21,83,42
+AphiaID:137109,119,32,3,41,116,29,38,Stenella longirostris,2,2,56,14,61,25
+AphiaID:220293,112,63,2,68,109,60,65,Lepidochelys olivacea,0,0,45,36,67,32
+AphiaID:567792,98,17,2,19,96,16,18,Onychoprion anaethetus,0,0,25,8,73,11
+AphiaID:212606,80,17,2,21,72,15,18,Sterna bergii,0,0,41,10,39,11
+AphiaID:137135,98,20,2,24,69,13,15,Chlidonias hybrida,0,0,34,9,64,15
+AphiaID:137207,38,20,3,21,35,18,19,Eretmochelys imbricata,1,1,15,6,22,14
+AphiaID:137136,36,7,2,9,35,6,8,Chlidonias leucopterus,0,0,11,4,25,5
+AphiaID:137158,33,18,2,19,23,12,13,Sterna bengalensis,0,0,14,6,19,13
+AphiaID:254983,27,13,3,14,22,8,9,Tursiops aduncus,4,4,5,2,18,8
+AphiaID:137089,22,9,2,10,22,9,10,Balaenoptera edeni,0,0,20,8,2,2
 AphiaID:219628,22,7,3,9,22,7,9,Acanthurus leucosternon,5,1,2,2,15,6
-AphiaID:137135,36,17,2,19,20,10,10,Chlidonias hybrida,0,0,5,4,31,15
-AphiaID:254983,24,13,3,14,19,8,9,Tursiops aduncus,4,4,2,2,18,8
+AphiaID:105795,19,10,2,12,18,9,11,Carcharhinus melanopterus,0,0,7,5,12,7
+AphiaID:159115,36,16,3,18,17,10,10,Egretta garzetta,1,1,9,7,26,10
 AphiaID:219882,18,5,3,6,17,4,5,Melichthys indicus,1,1,2,2,15,3
 AphiaID:159582,21,8,3,10,16,6,7,Acanthurus lineatus,2,1,6,2,13,7
 AphiaID:273333,16,6,3,7,16,6,7,Chaetodon decussatus,2,1,2,1,12,5
 AphiaID:273914,19,11,2,13,15,7,9,Siganus javus,0,0,3,2,16,11
-AphiaID:212606,17,9,2,11,15,8,10,Sterna bergii,0,0,2,2,15,9
-AphiaID:567792,15,9,2,9,15,9,9,Onychoprion anaethetus,0,0,7,3,8,6
-AphiaID:137136,16,7,2,8,15,6,7,Chlidonias leucopterus,0,0,3,3,13,5
+AphiaID:343945,31,7,3,12,15,4,6,Phalacrocorax fuscicollis,1,1,16,5,14,6
 AphiaID:220004,15,7,3,8,15,7,8,Pomacanthus annularis,1,1,5,2,9,5
 AphiaID:220083,19,6,2,8,14,5,6,Zanclus cornutus,0,0,4,2,15,6
+AphiaID:148798,15,10,2,11,13,8,9,Gelochelidon nilotica,0,0,7,3,8,8
 AphiaID:220003,18,9,3,11,13,7,8,Pomacanthus semicirculatus,1,1,5,2,12,8
-AphiaID:159115,23,16,3,18,12,10,10,Egretta garzetta,1,1,7,7,15,10
-AphiaID:105795,13,9,2,10,12,8,9,Carcharhinus melanopterus,0,0,5,4,8,6
+AphiaID:137098,14,8,3,8,12,6,6,Grampus griseus,1,1,2,1,11,6
 AphiaID:127403,13,7,2,9,12,6,8,Diodon hystrix,0,0,4,3,9,6
 AphiaID:218741,16,4,2,6,12,2,3,Chaetodon trifasciatus,0,0,4,2,12,4
 AphiaID:218278,12,2,2,2,12,2,2,Pseudanthias squamipinnis,8,1,4,1,0,0
@@ -32,13 +37,17 @@ AphiaID:219905,11,4,2,5,10,3,4,Ostracion meleagris,0,0,3,3,8,2
 AphiaID:218695,10,3,3,4,10,3,4,Monodactylus argenteus,4,1,2,1,4,2
 AphiaID:242603,9,7,2,7,9,7,7,Balaenoptera brydei,0,0,1,1,8,6
 AphiaID:218765,9,6,3,6,9,6,6,Heniochus acuminatus,1,1,2,2,6,3
+AphiaID:137105,12,9,3,9,8,5,5,Stenella attenuata,2,2,6,4,4,3
 AphiaID:344030,9,8,2,8,8,7,7,Crocodylus porosus,1,1,0,0,8,7
+AphiaID:137102,8,6,2,6,8,6,6,Orcinus orca,0,0,5,4,3,2
 AphiaID:211789,8,5,3,7,8,5,7,Apolemichthys xanthurus,1,1,3,3,4,3
 AphiaID:212878,8,4,2,4,8,4,4,Abudefduf septemfasciatus,0,0,1,1,7,3
 AphiaID:220001,8,4,3,5,8,4,5,Pomacanthus imperator,3,1,1,1,4,3
 AphiaID:218999,10,3,2,5,8,2,3,Hemigymnus fasciatus,0,0,4,2,6,3
 AphiaID:219874,8,3,2,5,8,3,5,Balistapus undulatus,0,0,3,3,5,2
-AphiaID:137158,10,10,2,10,7,7,7,Sterna bengalensis,0,0,1,1,9,9
+AphiaID:567825,17,9,2,9,7,5,5,Hydroprogne caspia,0,0,12,4,5,5
+AphiaID:159040,13,9,1,9,7,6,6,Numenius phaeopus,0,0,0,0,13,9
+AphiaID:137119,10,7,2,7,7,4,4,Physeter macrocephalus,3,3,7,4,0,0
 AphiaID:219883,8,6,3,7,7,5,6,Odonus niger,1,1,2,2,5,4
 AphiaID:212879,9,5,2,5,7,3,3,Abudefduf vaigiensis,0,0,1,1,8,4
 AphiaID:212888,8,3,1,3,7,2,2,Abudefduf sordidus,0,0,0,0,8,3
@@ -50,25 +59,22 @@ AphiaID:219921,7,3,2,3,7,3,3,Arothron nigropunctatus,5,1,0,0,2,2
 AphiaID:276970,7,3,3,3,7,3,3,Scatophagus argus,5,1,1,1,1,1
 AphiaID:278399,7,3,2,3,7,3,3,Amphiprion nigripes,5,1,0,0,2,2
 AphiaID:219904,7,2,2,2,7,2,2,Lactoria cornuta,6,1,0,0,1,1
-AphiaID:137105,10,9,3,9,6,5,5,Stenella attenuata,2,2,4,4,4,3
-AphiaID:148798,8,8,1,8,6,6,6,Gelochelidon nilotica,0,0,0,0,8,8
-AphiaID:137098,8,7,3,7,6,5,5,Grampus griseus,1,1,2,1,5,5
 AphiaID:567480,6,6,1,6,6,6,6,Sternula albifrons,0,0,0,0,6,6
-AphiaID:137102,6,5,2,5,6,5,5,Orcinus orca,0,0,3,3,3,2
 AphiaID:218190,6,5,2,5,6,5,5,Cephalopholis formosa,1,1,0,0,5,4
 AphiaID:221070,6,5,2,5,6,5,5,Phyllidiella zeylanica,0,0,4,3,2,2
 AphiaID:219630,7,4,2,5,6,3,4,Acanthurus triostegus,0,0,1,1,6,4
 AphiaID:221078,7,4,2,4,6,3,3,Halgerda punctata,0,0,6,3,1,1
 AphiaID:218964,6,4,3,4,6,4,4,Coris formosa,3,1,1,1,2,2
 AphiaID:219875,6,4,2,5,6,4,5,Balistoides viridescens,0,0,2,1,4,4
+AphiaID:213289,8,2,2,3,6,1,2,Acanthaster planci,0,0,5,1,3,2
 AphiaID:219014,6,2,2,2,6,2,2,Labroides dimidiatus,5,1,1,1,0,0
 AphiaID:273330,6,2,2,2,6,2,2,Chaetodon collare,4,1,0,0,2,1
-AphiaID:159040,9,8,1,8,5,5,5,Numenius phaeopus,0,0,0,0,9,8
 AphiaID:208932,20,7,2,7,5,4,4,Enhalus acoroides,0,0,4,2,16,5
 AphiaID:217509,7,6,2,6,5,5,5,Gymnothorax favagineus,0,0,2,2,5,4
 AphiaID:366592,6,6,2,6,5,5,5,Calidris tenuirostris,0,0,1,1,5,5
 AphiaID:597870,6,5,2,6,5,4,5,Hypselodoris pulchella,0,0,2,2,4,4
 AphiaID:218080,6,4,3,4,5,3,3,Pterois mombasae,3,1,2,2,1,1
+AphiaID:137162,7,3,3,3,5,2,2,Sterna hirundo,2,1,2,1,3,1
 AphiaID:1672768,5,3,1,3,5,3,3,Holothuria atra,0,0,0,0,5,3
 AphiaID:218710,5,3,2,5,5,3,5,Platax teira,0,0,2,2,3,3
 AphiaID:219634,5,3,2,4,5,3,4,Acanthurus xanthopterus,0,0,3,2,2,2
@@ -78,11 +84,11 @@ AphiaID:218839,5,2,2,2,5,2,2,Neopomacentrus cyanomos,0,0,3,1,2,1
 AphiaID:219594,5,1,1,1,5,1,1,Valenciennea helsdingenii,5,1,0,0,0,0
 AphiaID:219598,5,1,1,1,5,1,1,Valenciennea sexguttata,5,1,0,0,0,0
 AphiaID:275770,5,1,1,1,5,1,1,Halichoeres leucoxanthus,5,1,0,0,0,0
-AphiaID:158970,11,8,2,8,4,4,4,Tringa totanus,0,0,5,4,6,4
+AphiaID:158970,13,8,2,9,4,4,4,Tringa totanus,0,0,7,5,6,4
+AphiaID:212603,11,7,2,7,4,3,3,Actitis hypoleucos,0,0,5,3,6,4
 AphiaID:416678,8,7,2,8,4,4,4,Platalea leucorodia,0,0,3,3,5,5
 AphiaID:1492275,5,5,2,5,4,4,4,Cocos nucifera,0,0,2,2,3,3
 AphiaID:208657,5,5,2,5,4,4,4,Coenobita rugosus,0,0,1,1,4,4
-AphiaID:343945,12,4,3,7,4,2,3,Phalacrocorax fuscicollis,1,1,3,2,8,4
 AphiaID:137111,5,4,2,4,4,3,3,Tursiops truncatus,0,0,2,2,3,2
 AphiaID:835170,5,4,2,5,4,3,4,Siganus insomnis,0,0,2,2,3,3
 AphiaID:159049,4,4,2,4,4,4,4,Calidris ferruginea,0,0,3,3,1,1
@@ -91,17 +97,17 @@ AphiaID:232044,4,4,2,4,4,4,4,Pluvialis fulva,0,0,1,1,3,3
 AphiaID:733347,4,4,2,4,4,4,4,Lepas (Lepas) anserifera,0,0,1,1,3,3
 AphiaID:212783,6,3,3,4,4,2,2,Amphiprion clarkii,2,1,1,1,3,2
 AphiaID:127018,4,3,1,3,4,3,3,Katsuwonus pelamis,0,0,0,0,4,3
-AphiaID:137089,4,3,2,4,4,3,4,Balaenoptera edeni,0,0,2,2,2,2
-AphiaID:213289,6,2,2,3,4,1,2,Acanthaster planci,0,0,3,1,3,2
 AphiaID:218754,5,2,2,3,4,1,2,Chaetodon vagabundus,0,0,1,1,4,2
 AphiaID:276530,5,2,1,2,4,1,1,Lutjanus decussatus,0,0,0,0,5,2
+AphiaID:137107,4,2,2,2,4,2,2,Stenella coeruleoalba,0,0,2,1,2,1
+AphiaID:137205,4,2,1,2,4,2,2,Caretta caretta,0,0,4,2,0,0
 AphiaID:219914,4,2,2,2,4,2,2,Rhynchostracion nasus,3,1,0,0,1,1
 AphiaID:273323,4,2,2,2,4,2,2,Chaetodon andamanensis,0,0,1,1,3,1
+AphiaID:1292095,4,1,1,1,4,1,1,Puffinus persicus,0,0,0,0,4,1
+AphiaID:137171,4,1,1,1,4,1,1,Stercorarius longicaudus,0,0,4,1,0,0
 AphiaID:207651,4,1,1,1,4,1,1,Cellana radiata,0,0,0,0,4,1
 AphiaID:217966,4,1,2,2,4,1,2,Fistularia commersonii,0,0,3,1,1,1
 AphiaID:212609,7,7,2,7,3,3,3,Himantopus himantopus,0,0,3,3,4,4
-AphiaID:137119,6,6,2,6,3,3,3,Physeter macrocephalus,3,3,3,3,0,0
-AphiaID:567825,6,6,2,6,3,3,3,Hydroprogne caspia,0,0,1,1,5,5
 AphiaID:219127,5,5,2,5,3,3,3,Scarus ghobban,0,0,2,2,3,3
 AphiaID:137096,4,4,1,4,3,3,3,Globicephala macrorhynchus,0,0,4,4,0,0
 AphiaID:147431,4,4,1,4,3,3,3,Arenaria interpres,0,0,0,0,4,4
@@ -143,9 +149,9 @@ AphiaID:219945,3,1,1,1,3,1,1,Canthigaster solandri,3,1,0,0,0,0
 AphiaID:277652,3,1,1,1,3,1,1,Ecsenius bicolor,3,1,0,0,0,0
 AphiaID:532995,3,1,1,1,3,1,1,Lottia tranquebarica,0,0,0,0,3,1
 AphiaID:208930,9,5,2,5,2,2,2,Halophila ovalis,0,0,6,3,3,2
-AphiaID:212603,5,5,2,5,2,2,2,Actitis hypoleucos,0,0,1,1,4,4
 AphiaID:1473917,8,3,2,3,2,2,2,Oceana serrulata,0,0,6,2,2,1
 AphiaID:208921,5,3,2,3,2,2,2,Cymodocea rotundata,0,0,4,2,1,1
+AphiaID:218350,4,3,2,3,2,2,2,Terapon jarbua,0,0,1,1,3,2
 AphiaID:159037,3,3,2,3,2,2,2,Numenius arquata,0,0,1,1,2,2
 AphiaID:207421,3,3,1,3,2,2,2,Echinopora lamellosa,0,0,0,0,3,3
 AphiaID:215228,3,3,1,3,2,2,2,Arca navicularis,0,0,0,0,3,3
@@ -180,7 +186,6 @@ AphiaID:217339,2,2,1,2,2,2,2,Carcharhinus sorrah,0,0,0,0,2,2
 AphiaID:217495,2,2,2,2,2,2,2,Gymnothorax flavimarginatus,0,0,1,1,1,1
 AphiaID:217867,2,2,1,2,2,2,2,Cypselurus oligolepis,0,0,0,0,2,2
 AphiaID:218183,2,2,2,2,2,2,2,Cephalopholis sonnerati,0,0,1,1,1,1
-AphiaID:218350,2,2,2,2,2,2,2,Terapon jarbua,0,0,1,1,1,1
 AphiaID:218360,2,2,1,2,2,2,2,Priacanthus hamrur,0,0,0,0,2,2
 AphiaID:218658,2,2,1,2,2,2,2,Parupeneus indicus,0,0,2,2,0,0
 AphiaID:218743,2,2,2,2,2,2,2,Chaetodon melannotus,0,0,1,1,1,1
@@ -201,9 +206,12 @@ AphiaID:527354,2,2,1,2,2,2,2,Chromodoris elisabethina,0,0,2,2,0,0
 AphiaID:536574,2,2,1,2,2,2,2,Phyllidiella pustulosa,0,0,2,2,0,0
 AphiaID:597372,2,2,1,2,2,2,2,Goniobranchus setoensis,0,0,2,2,0,0
 AphiaID:1289433,2,1,1,1,2,1,1,Chrysaora chinensis,0,0,0,0,2,1
+AphiaID:137091,2,1,1,1,2,1,1,Balaenoptera physalus,0,0,2,1,0,0
 AphiaID:159289,2,1,1,1,2,1,1,Abudefduf sexfasciatus,0,0,0,0,2,1
+AphiaID:206989,2,1,1,1,2,1,1,Acropora cervicornis,0,0,2,1,0,0
 AphiaID:207017,2,1,1,1,2,1,1,Acropora glauca,2,1,0,0,0,0
 AphiaID:212453,2,1,1,1,2,1,1,Tripneustes gratilla,0,0,0,0,2,1
+AphiaID:212629,2,1,1,1,2,1,1,Anous stolidus,0,0,0,0,2,1
 AphiaID:212777,2,1,1,1,2,1,1,Amphiprion chrysogaster,2,1,0,0,0,0
 AphiaID:213662,2,1,1,1,2,1,1,Pterocaesio chrysozona,0,0,2,1,0,0
 AphiaID:218708,2,1,2,2,2,1,2,Kyphosus cinerascens,0,0,1,1,1,1
@@ -264,7 +272,6 @@ AphiaID:127078,1,1,1,1,1,1,1,Terapon puta,0,0,0,0,1,1
 AphiaID:127398,1,1,1,1,1,1,1,Canthidermis maculata,0,0,0,0,1,1
 AphiaID:1297845,1,1,1,1,1,1,1,Hypselodoris juniperae,0,0,1,1,0,0
 AphiaID:137142,1,1,1,1,1,1,1,Larus fuscus,0,0,0,0,1,1
-AphiaID:137162,1,1,1,1,1,1,1,Sterna hirundo,0,0,0,0,1,1
 AphiaID:137173,1,1,1,1,1,1,1,Stercorarius pomarinus,0,0,0,0,1,1
 AphiaID:1377440,1,1,1,1,1,1,1,Hydrophis schistosus,0,0,0,0,1,1
 AphiaID:1476906,1,1,1,1,1,1,1,Hydrophis platurus,0,0,0,0,1,1
@@ -440,6 +447,7 @@ AphiaID:835361,1,1,1,1,1,1,1,Conasprella dictator,0,0,1,1,0,0
 AphiaID:854493,1,1,1,1,1,1,1,Radianthus magnifica,0,0,1,1,0,0
 AphiaID:955178,1,1,1,1,1,1,1,Austruca annulipes,0,0,0,0,1,1
 AphiaID:990515,1,1,1,1,1,1,1,Canthigaster petersii,0,0,0,0,1,1
+AphiaID:254994,78,16,2,19,0,0,0,Balaenoptera musculus indica,0,0,56,14,22,5
 AphiaID:161439,4,4,1,4,0,0,0,Pseudanchialina pusilla,4,4,0,0,0,0
 AphiaID:127425,3,3,1,3,0,0,0,Cyttopsis rosea,0,0,0,0,3,3
 AphiaID:215623,3,3,1,3,0,0,0,Richardsonichthys leucogaster,0,0,0,0,3,3
@@ -447,7 +455,10 @@ AphiaID:217539,3,3,1,3,0,0,0,Coloconger raniceps,0,0,0,0,3,3
 AphiaID:242604,3,3,2,3,0,0,0,Balaenoptera musculus brevicauda,0,0,2,2,1,1
 AphiaID:2688,3,3,1,3,0,0,0,Cetacea,3,3,0,0,0,0
 AphiaID:567447,3,3,2,3,0,0,0,Larus fuscus heuglini,0,0,1,1,2,2
+AphiaID:567473,8,2,1,2,0,0,0,Gelochelidon nilotica nilotica,0,0,8,2,0,0
 AphiaID:208924,4,2,2,2,0,0,0,Halodule uninervis,0,0,2,1,2,1
+AphiaID:235095,4,2,2,3,0,0,0,Rhizophora mucronata,0,0,2,1,2,2
+AphiaID:212665,3,2,1,2,0,0,0,Egretta gularis,0,0,0,0,3,2
 AphiaID:130344,2,2,1,2,0,0,0,Aglaophamus malmgreni,2,2,0,0,0,0
 AphiaID:131159,2,2,1,2,0,0,0,Prionospio malmgreni,2,2,0,0,0,0
 AphiaID:131163,2,2,1,2,0,0,0,Prionospio sexoculata,2,2,0,0,0,0
@@ -462,17 +473,22 @@ AphiaID:215480,2,2,2,2,0,0,0,Conus abbas,1,1,1,1,0,0
 AphiaID:219139,2,2,1,2,0,0,0,Bembrops platyrhynchus,0,0,0,0,2,2
 AphiaID:219797,2,2,1,2,0,0,0,Chascanopsetta lugubris,0,0,0,0,2,2
 AphiaID:224442,2,2,1,2,0,0,0,Scoloplos capensis,2,2,0,0,0,0
-AphiaID:235095,2,2,1,2,0,0,0,Rhizophora mucronata,0,0,0,0,2,2
 AphiaID:272512,2,2,1,2,0,0,0,Physiculus roseus,0,0,0,0,2,2
 AphiaID:332892,2,2,1,2,0,0,0,Aglaophamus dibranchis,2,2,0,0,0,0
 AphiaID:210411,36,1,1,1,0,0,0,Parapenaeopsis coromandelica,0,0,36,1,0,0
 AphiaID:170894,5,1,1,1,0,0,0,Terpios hoshinota,0,0,0,0,5,1
 AphiaID:105752,3,1,1,1,0,0,0,Himantura,3,1,0,0,0,0
+AphiaID:1751871,3,1,1,1,0,0,0,Egretta garzetta garzetta,0,0,3,1,0,0
+AphiaID:106772,2,1,1,1,0,0,0,Grapsidae,0,0,0,0,2,1
 AphiaID:1079115,2,1,1,1,0,0,0,Naria ocellata,0,0,0,0,2,1
+AphiaID:125452,2,1,1,1,0,0,0,Exocoetidae,0,0,2,1,0,0
 AphiaID:137718,2,1,1,1,0,0,0,Caecum,0,0,2,1,0,0
 AphiaID:137764,2,1,1,1,0,0,0,Cerithiopsis,0,0,2,1,0,0
+AphiaID:1633623,2,1,1,1,0,0,0,Oceanites oceanicus oceanicus,0,0,2,1,0,0
 AphiaID:208680,2,1,1,1,0,0,0,Clibanarius longitarsus,0,0,0,0,2,1
+AphiaID:383575,2,1,1,1,0,0,0,Stenella longirostris longirostris,0,0,2,1,0,0
 AphiaID:536695,2,1,1,1,0,0,0,Phyllidiella rosans,2,1,0,0,0,0
+AphiaID:567786,2,1,1,1,0,0,0,Sternula albifrons sinensis,0,0,2,1,0,0
 AphiaID:1043467,1,1,1,1,0,0,0,Parascombrops pellucidus,0,0,0,0,1,1
 AphiaID:117831,1,1,1,1,0,0,0,Porpita porpita,0,0,0,0,1,1
 AphiaID:126395,1,1,1,1,0,0,0,Beryx splendens,0,0,0,0,1,1
@@ -488,6 +504,7 @@ AphiaID:131321,1,1,1,1,0,0,0,Haplosyllis spongicola,1,1,0,0,0,0
 AphiaID:131435,1,1,1,1,0,0,0,Syllis gracilis,1,1,0,0,0,0
 AphiaID:131516,1,1,1,1,0,0,0,Pista cristata,1,1,0,0,0,0
 AphiaID:136984,1,1,1,1,0,0,0,Phocoenidae,1,1,0,0,0,0
+AphiaID:136999,1,1,1,1,0,0,0,Cheloniidae,0,0,0,0,1,1
 AphiaID:137149,1,1,1,1,0,0,0,Larus ridibundus,0,0,0,0,1,1
 AphiaID:137179,1,1,1,1,0,0,0,Phalacrocorax carbo,0,0,0,0,1,1
 AphiaID:1377536,1,1,1,1,0,0,0,Hydrophis curtus,0,0,0,0,1,1
@@ -512,7 +529,6 @@ AphiaID:1724227,1,1,1,1,0,0,0,Freyellaster (Pseudobrisinga) parallela,1,1,0,0,0,
 AphiaID:1730,1,1,1,1,0,0,0,Scissurellidae,0,0,1,1,0,0
 AphiaID:173522,1,1,1,1,0,0,0,Lumbrineris magalhaensis,1,1,0,0,0,0
 AphiaID:174843,1,1,1,1,0,0,0,Exogone heterosetosa,1,1,0,0,0,0
-AphiaID:1751871,1,1,1,1,0,0,0,Egretta garzetta garzetta,0,0,1,1,0,0
 AphiaID:1761851,1,1,1,1,0,0,0,Mexicardia procera,1,1,0,0,0,0
 AphiaID:1821,1,1,1,1,0,0,0,Chordata,1,1,0,0,0,0
 AphiaID:182783,1,1,1,1,0,0,0,Nassarina,0,0,1,1,0,0
@@ -535,7 +551,6 @@ AphiaID:211988,1,1,1,1,0,0,0,Sargassum aquifolium,1,1,0,0,0,0
 AphiaID:212050,1,1,1,1,0,0,0,Sphyraena putnamae,0,0,0,0,1,1
 AphiaID:212061,1,1,1,1,0,0,0,Lethrinus lentjan,0,0,0,0,1,1
 AphiaID:212611,1,1,1,1,0,0,0,Charadrius alexandrinus,0,0,1,1,0,0
-AphiaID:212665,1,1,1,1,0,0,0,Egretta gularis,0,0,0,0,1,1
 AphiaID:212718,1,1,1,1,0,0,0,Dromas ardeola,0,0,0,0,1,1
 AphiaID:212848,1,1,1,1,0,0,0,Dascyllus carneus,0,0,0,0,1,1
 AphiaID:213377,1,1,1,1,0,0,0,Echinothrix calamaris,0,0,0,0,1,1
@@ -564,7 +579,6 @@ AphiaID:235064,1,1,1,1,0,0,0,Xylocarpus granatum,0,0,0,0,1,1
 AphiaID:235107,1,1,1,1,0,0,0,Sonneratia alba,0,0,0,0,1,1
 AphiaID:240635,1,1,1,1,0,0,0,Glycinde capensis,1,1,0,0,0,0
 AphiaID:242070,1,1,1,1,0,0,0,Synaptula lamperti,0,0,0,0,1,1
-AphiaID:254994,1,1,1,1,0,0,0,Balaenoptera musculus indica,0,0,1,1,0,0
 AphiaID:272237,1,1,1,1,0,0,0,Hoplostethus rubellopterus,0,0,0,0,1,1
 AphiaID:273219,1,1,1,1,0,0,0,Callionymus rivatoni,0,0,0,0,1,1
 AphiaID:275385,1,1,1,1,0,0,0,Narcine atzi,1,1,0,0,0,0

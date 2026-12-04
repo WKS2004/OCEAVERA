@@ -654,11 +654,28 @@ def feature_quarantines(
     return rows
 
 
-def verify_archive_manifest(path: Path) -> dict:
-    """Verify every saved archive artifact against its recorded fingerprint."""
+def verify_archive_manifest(path: Path, allow_absent_payload: bool = False) -> dict:
+    """Verify every saved archive artifact against its recorded fingerprint.
+
+    The archives hold superseded designs and live in git-ignored data. With
+    ``allow_absent_payload`` a checkout that never held them (all payloads
+    absent) is reported as unverified instead of failing; a partial archive or
+    any fingerprint mismatch still fails.
+    """
     manifest = read_json(path)
     verified = []
-    for item in manifest.get("files", []):
+    items = manifest.get("files", [])
+    if allow_absent_payload and items and not any(
+        (ROOT / item["archive_path"]).is_file() for item in items
+    ):
+        return {
+            "manifest": path.relative_to(ROOT).as_posix(),
+            "format": manifest.get("format"),
+            "files_verified": 0,
+            "status": "archive payload absent from this checkout; superseded design not re-verified",
+            "files": [],
+        }
+    for item in items:
         archived = ROOT / item["archive_path"]
         if not archived.is_file():
             raise FileNotFoundError(f"Archived evidence is missing: {archived}")
@@ -791,7 +808,7 @@ def preserve_nested_d056_design() -> dict | None:
         )
 
     if NESTED_ARCHIVE_MANIFEST.is_file():
-        return verify_archive_manifest(NESTED_ARCHIVE_MANIFEST)
+        return verify_archive_manifest(NESTED_ARCHIVE_MANIFEST, allow_absent_payload=True)
     return None
 
 
@@ -851,7 +868,7 @@ def preserve_d055_design(previous_shape: tuple[int, int] | None) -> dict:
         raise FileNotFoundError(
             "The historical D-055 evidence has not been archived"
         )
-    return verify_archive_manifest(ARCHIVE_MANIFEST)
+    return verify_archive_manifest(ARCHIVE_MANIFEST, allow_absent_payload=True)
 
 
 def main() -> None:

@@ -1,0 +1,64 @@
+{
+  "script": "13_train_and_evaluate_models.py",
+  "seed": 20261026,
+  "input": "ml_candidates.parquet",
+  "input_sha256": "f67130a87239cd7b23124d16b02130492238a548909b3121291cb97449dd691d",
+  "input_sha256_expected": null,
+  "rows": {
+    "train": 1737,
+    "validation": 334,
+    "test": 375
+  },
+  "selected": {
+    "model": "Logistic Regression",
+    "feature_set": "domain_expanded",
+    "threshold": 0.7484562035224376,
+    "best_params": "{\"clf__C\": 0.1}"
+  },
+  "test_uncertainty": {
+    "roc_auc_ci95": [
+      0.6127973248392096,
+      0.998126962402102
+    ],
+    "pr_auc_ci95": [
+      0.04165294803010464,
+      0.9994749680980534
+    ],
+    "pr_auc_diff_vs_ref_ci95": [
+      0.000613723216835066,
+      0.06928991607684369
+    ],
+    "bootstrap_n": 500,
+    "reference": "Depth-only reference (logistic regression)",
+    "method": "spatial-block bootstrap on TEST; paired PR-AUC difference selected minus reference"
+  },
+  "test_taxa_seen_in_train": 353,
+  "nearshore_sensitivity": {
+    "status": "completed",
+    "max_depth_m": 200.0,
+    "background_nan_depth": "dropped",
+    "presence_rows_policy": "all presence rows kept, including deep ones; only background rows are restricted",
+    "file": "sensitivity_nearshore_metrics.csv"
+  },
+  "suitability_output": {
+    "files": [
+      "suitability_predictions.csv",
+      "suitability_map.png"
+    ],
+    "score_transform": "probability_output",
+    "rows": {
+      "validation": 334,
+      "test": 375
+    },
+    "partitions": "validation and test only (out-of-sample); no train rows",
+    "rank_scope": "not applicable (probability output)",
+    "note": "Relative suitability, not occurrence probability. For models without probability output, relative suitability is the average rank (/n) of the decision score pooled over the validation and test rows, so a value depends on the other rows and is not comparable across runs. It is an ordering, not a calibrated probability."
+  },
+  "versions": {
+    "python": "3.14.10",
+    "sklearn": "1.9.1",
+    "pandas": "3.0.6",
+    "numpy": "2.5.4"
+  },
+  "note": "Scores are relative suitability for presence/background labels, not occurrence probabilities. Test partition scored once."
+}

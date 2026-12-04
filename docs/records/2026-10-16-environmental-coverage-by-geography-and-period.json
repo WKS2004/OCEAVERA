@@ -1,9 +1,9 @@
 {
   "format": "oceavera-environmental-coverage-crosstab",
-  "temporal_rows": 9681,
+  "temporal_rows": 19881,
   "row_count_reconciliation": {
-    "cross_tab_total": 9681,
-    "temporal_dataset_rows": 9681,
+    "cross_tab_total": 19881,
+    "temporal_dataset_rows": 19881,
     "matches": true
   },
   "unparseable_or_missing_flag_rows": 0,
@@ -17,11 +17,11 @@
     {
       "geographic_quality_group": "ON_LAND",
       "analysis_period": "2000-2009",
-      "total_observation_records": 271,
-      "complete_environmental_coverage": 123,
+      "total_observation_records": 417,
+      "complete_environmental_coverage": 168,
       "partial_environmental_coverage": 0,
-      "no_valid_environmental_values": 148,
-      "distinct_species_rank_taxonomic_identifiers": 73,
+      "no_valid_environmental_values": 249,
+      "distinct_species_rank_taxonomic_identifiers": 83,
       "expected_environment_feature_count": 334
     },
     {
@@ -37,21 +37,21 @@
     {
       "geographic_quality_group": "Neither ON_LAND nor MARINE_UNSURE",
       "analysis_period": "2000-2009",
-      "total_observation_records": 379,
-      "complete_environmental_coverage": 207,
+      "total_observation_records": 387,
+      "complete_environmental_coverage": 211,
       "partial_environmental_coverage": 109,
-      "no_valid_environmental_values": 63,
-      "distinct_species_rank_taxonomic_identifiers": 79,
+      "no_valid_environmental_values": 67,
+      "distinct_species_rank_taxonomic_identifiers": 81,
       "expected_environment_feature_count": 334
     },
     {
       "geographic_quality_group": "ON_LAND",
       "analysis_period": "2010-2019",
-      "total_observation_records": 1778,
-      "complete_environmental_coverage": 351,
+      "total_observation_records": 5767,
+      "complete_environmental_coverage": 1006,
       "partial_environmental_coverage": 0,
-      "no_valid_environmental_values": 1427,
-      "distinct_species_rank_taxonomic_identifiers": 243,
+      "no_valid_environmental_values": 4761,
+      "distinct_species_rank_taxonomic_identifiers": 254,
       "expected_environment_feature_count": 334
     },
     {
@@ -67,21 +67,21 @@
     {
       "geographic_quality_group": "Neither ON_LAND nor MARINE_UNSURE",
       "analysis_period": "2010-2019",
-      "total_observation_records": 786,
-      "complete_environmental_coverage": 521,
-      "partial_environmental_coverage": 200,
-      "no_valid_environmental_values": 65,
-      "distinct_species_rank_taxonomic_identifiers": 273,
+      "total_observation_records": 1245,
+      "complete_environmental_coverage": 753,
+      "partial_environmental_coverage": 321,
+      "no_valid_environmental_values": 171,
+      "distinct_species_rank_taxonomic_identifiers": 282,
       "expected_environment_feature_count": 334
     },
     {
       "geographic_quality_group": "ON_LAND",
       "analysis_period": "2020-2026",
-      "total_observation_records": 4374,
-      "complete_environmental_coverage": 1398,
+      "total_observation_records": 9604,
+      "complete_environmental_coverage": 2367,
       "partial_environmental_coverage": 15,
-      "no_valid_environmental_values": 2961,
-      "distinct_species_rank_taxonomic_identifiers": 512,
+      "no_valid_environmental_values": 7222,
+      "distinct_species_rank_taxonomic_identifiers": 518,
       "expected_environment_feature_count": 350
     },
     {
@@ -97,11 +97,11 @@
     {
       "geographic_quality_group": "Neither ON_LAND nor MARINE_UNSURE",
       "analysis_period": "2020-2026",
-      "total_observation_records": 2092,
-      "complete_environmental_coverage": 1409,
-      "partial_environmental_coverage": 388,
-      "no_valid_environmental_values": 295,
-      "distinct_species_rank_taxonomic_identifiers": 477,
+      "total_observation_records": 2460,
+      "complete_environmental_coverage": 1574,
+      "partial_environmental_coverage": 498,
+      "no_valid_environmental_values": 388,
+      "distinct_species_rank_taxonomic_identifiers": 481,
       "expected_environment_feature_count": 350
     }
   ]

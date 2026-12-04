@@ -2,39 +2,39 @@
 
 **Status:** provisional candidates for review; no species, target, feature set or model is approved.
 
-Frozen source: `data/interim/pseudo_absence/presence_background_candidates.parquet` — 4,706 × 527, SHA-256 `234177bf3641856cdd10b425f2da957a27210f876d31092ba715a53cee7a429f`. The source remains unchanged.
+Frozen source: `data\interim\pseudo_absence\presence_background_candidates.parquet` — 5,918 × 527, SHA-256 `60119f49cd9b852787bf55c72f6e806690ad8bbda51f4bf5769f29a6775d2c85`. The source remains unchanged.
 
-Derived GeoParquet: `data/interim/model_preparation/ml_candidates.parquet` — **2,308 × 26**, 250,215 bytes, SHA-256 `a7fceef9b925eda28bfc6ca9d3e00ddbe9a554aca2617ee31b1dfe0e3c47c148`; GeoParquet 1.1.0, EPSG:4326, ZSTD.
+Derived GeoParquet: `data\interim\model_preparation\ml_candidates.parquet` — **2,446 × 26**, 262,740 bytes, SHA-256 `f67130a87239cd7b23124d16b02130492238a548909b3121291cb97449dd691d`; GeoParquet 1.1.0, EPSG:4326, ZSTD.
 
 ## Population and repeats
 
-The 1,729 eligible positive observations are paired with 1,729 existing background rows. Eligibility excludes 624 positive and 624 paired background rows. Deduplication retains 1,154 positives and 575 fewer repeated taxon/cell/period positives, plus their matched backgrounds, yielding 2,308 rows. These are records, not independent cells.
+The 2,157 eligible positive observations are paired with 2,157 existing background rows. Eligibility excludes 802 positive and 802 paired background rows. Deduplication retains 1,223 positives and 934 fewer repeated taxon/cell/period positives, plus their matched backgrounds, yielding 2,446 rows. These are records, not independent cells.
 
 Exclusion reasons below are nonexclusive: a row with multiple eligibility reasons contributes to each reason count.
 
 | Label | Exclusion reason | Rows |
 |---:|---|---:|
-| 0 | missing_core_environment | 271 |
-| 0 | source_cell_centre_not_marine | 324 |
-| 0 | unverified_species_rank | 344 |
-| 1 | missing_core_environment | 271 |
-| 1 | source_cell_centre_not_marine | 324 |
-| 1 | unverified_species_rank | 344 |
+| 0 | missing_core_environment | 353 |
+| 0 | source_cell_centre_not_marine | 402 |
+| 0 | unverified_species_rank | 442 |
+| 1 | missing_core_environment | 353 |
+| 1 | source_cell_centre_not_marine | 402 |
+| 1 | unverified_species_rank | 442 |
 
 | Label | Eligible distinct taxa | Excluded distinct taxa |
 |---:|---:|---:|
-| 0 | 441 | 280 |
-| 1 | 441 | 280 |
+| 0 | 448 | 290 |
+| 1 | 448 | 290 |
 
 ## Spatial split
 
-Raster-centre blocks are 0.5° wide; selected seed: 20261026. Cross-partition cell overlap: 0; block overlap: 0.
+Raster-centre blocks are 0.5° wide; selected seed: 20261030. Cross-partition cell overlap: 0; block overlap: 0.
 
 | Partition | Rows | Row share | Presence rows | Background rows | Positive taxa | Positive cells | Blocks |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| train | 1,604 | 69.5% | 803 | 801 | 351 | 156 | 182 |
-| validation | 359 | 15.6% | 179 | 180 | 137 | 43 | 40 |
-| test | 345 | 14.9% | 172 | 173 | 77 | 57 | 40 |
+| train | 1,737 | 71.0% | 883 | 854 | 375 | 195 | 184 |
+| validation | 334 | 13.7% | 147 | 187 | 78 | 44 | 40 |
+| test | 375 | 15.3% | 193 | 182 | 119 | 21 | 40 |
 
 ## Feature configurations
 
@@ -54,19 +54,19 @@ Counts describe derived candidate rows before imputation. Zero is a valid value;
 
 | Predictor | Missing rows | Exact zeros | Minimum | Maximum |
 |---|---:|---:|---:|---:|
-| `bio_oracle__thetao_mean__depthsurf` | 0 | 0 | 27.555834509517588 | 29.602479963979434 |
-| `bio_oracle__so_mean__depthsurf` | 0 | 0 | 32.53213697983999 | 34.81164573925927 |
-| `bio_oracle__o2_mean__depthsurf` | 0 | 0 | 198.2112911199182 | 204.13532744303834 |
-| `bio_oracle__chl_mean__depthsurf` | 0 | 0 | 0.11044956397865428 | 0.9876996713886851 |
-| `bio_oracle__ph_mean__depthsurf` | 0 | 0 | 8.008260405084942 | 8.065124749592488 |
-| `bio_oracle__bathymetry_mean__benthic` | 0 | 30 | -4410.388671875 | 0.0 |
-| `eng_water_depth_m` | 0 | 30 | -0.0 | 4410.388671875 |
-| `eng_log1p_water_depth` | 0 | 30 | -0.0 | 8.391944810454575 |
-| `eng_temperature_salinity_interaction` | 0 | 0 | 934.8561804654713 | 1019.8322516718964 |
-| `bio_oracle__no3_mean__depthsurf` | 0 | 0 | 0.0033328266623189433 | 1.1154235671051138 |
-| `bio_oracle__po4_mean__depthsurf` | 0 | 0 | 0.00737181385808847 | 0.21199668840494046 |
-| `bio_oracle__slope__benthic` | 0 | 0 | 0.002144859064946179 | 11.22557670685472 |
-| `bio_oracle__mlotst_mean__depthsurf` | 0 | 0 | 6.843409327364079 | 24.603948632032335 |
+| `bio_oracle__thetao_mean__depthsurf` | 0 | 0 | 27.967383973958672 | 29.602479963979434 |
+| `bio_oracle__so_mean__depthsurf` | 0 | 0 | 32.696256080238925 | 34.80220441578142 |
+| `bio_oracle__o2_mean__depthsurf` | 0 | 0 | 198.2143090620602 | 203.95800544693324 |
+| `bio_oracle__chl_mean__depthsurf` | 0 | 0 | 0.10996111292601948 | 1.0237699765305524 |
+| `bio_oracle__ph_mean__depthsurf` | 0 | 0 | 8.00804588394445 | 8.065124749592488 |
+| `bio_oracle__bathymetry_mean__benthic` | 0 | 34 | -4422.1943359375 | 0.0 |
+| `eng_water_depth_m` | 0 | 34 | -0.0 | 4422.1943359375 |
+| `eng_log1p_water_depth` | 0 | 34 | -0.0 | 8.394617414487884 |
+| `eng_temperature_salinity_interaction` | 0 | 0 | 940.9620043133402 | 1019.8100483272459 |
+| `bio_oracle__no3_mean__depthsurf` | 0 | 0 | 0.0033032540781063277 | 1.08259739137853 |
+| `bio_oracle__po4_mean__depthsurf` | 0 | 0 | 0.007373681766370072 | 0.19729499745520224 |
+| `bio_oracle__slope__benthic` | 0 | 0 | 0.0015107116882988147 | 12.327468431857774 |
+| `bio_oracle__mlotst_mean__depthsurf` | 0 | 0 | 6.843409327364079 | 24.844009804922777 |
 
 ## Engineering and preprocessing
 

@@ -1,53 +1,53 @@
 {
   "format": "oceavera-temporal-filter-report-v1",
-  "generated_at_utc": "2026-10-15T22:24:50.420349+00:00",
+  "generated_at_utc": "2026-12-04T08:56:51.833991+00:00",
   "input": "data/interim/integrated/full/integrated_observations.parquet",
   "output": "data/interim/integrated/temporal/observations_2000_2026.parquet",
-  "input_rows": 23371,
-  "retained_rows": 9681,
-  "excluded_rows": 13690,
+  "input_rows": 33611,
+  "retained_rows": 19881,
+  "excluded_rows": 13730,
   "counts_by_reason": {
-    "retained_2000_2026": 9681,
-    "before_2000": 10386,
-    "missing_or_invalid_date": 3282,
+    "retained_2000_2026": 19881,
+    "before_2000": 10425,
+    "missing_or_invalid_date": 3283,
     "ambiguous_temporal_assignment": 22
   },
   "counts_by_analysis_period": {
-    "2020-2026": 6466,
-    "2000-2009": 651,
-    "2010-2019": 2564
+    "2020-2026": 12064,
+    "2010-2019": 7012,
+    "2000-2009": 805
   },
   "counts_by_temporal_resolution_status": {
-    "resolved_single_year_with_interval": 9391,
+    "resolved_single_year_with_interval": 19591,
     "resolved_single_year": 290
   },
   "year_min": 2000,
   "year_max": 2026,
   "date_assignment_comparison": {
     "previous_first_parseable_year_counts_by_period": {
-      "ssp245_2020": 6466,
-      "baseline_2000": 653,
-      "no_supported_slice": 13690,
-      "baseline_2010": 2562
+      "ssp245_2020": 12064,
+      "baseline_2010": 7010,
+      "baseline_2000": 807,
+      "no_supported_slice": 13730
     },
     "corrected_environment_period_counts": {
-      "ssp245_2020": 6466,
-      "baseline_2000": 651,
-      "no_supported_slice": 13690,
-      "baseline_2010": 2564
+      "ssp245_2020": 12064,
+      "baseline_2010": 7012,
+      "baseline_2000": 805,
+      "no_supported_slice": 13730
     },
     "rows_with_changed_resolved_year": 429,
     "rows_with_changed_or_ambiguous_environment_period": 2,
     "corrected_resolution_status_counts": {
-      "resolved_single_year_with_interval": 18246,
-      "missing_or_invalid_date": 3282,
+      "resolved_single_year_with_interval": 28485,
+      "missing_or_invalid_date": 3283,
       "resolved_single_year": 1821,
       "ambiguous_conflicting_date_evidence": 22
     },
     "strict_temporal_eligibility_counts": {
-      "eligible": 9681,
-      "ineligible": 10386,
-      "unknown": 3282,
+      "eligible": 19881,
+      "ineligible": 10425,
+      "unknown": 3283,
       "ambiguous": 22
     }
   },
@@ -55,15 +55,15 @@
     "json": "docs/records/2026-10-16-environmental-coverage-by-geography-and-period.json",
     "markdown": "docs/records/2026-10-16-environmental-coverage-by-geography-and-period.md",
     "row_count_reconciliation": {
-      "cross_tab_total": 9681,
-      "temporal_dataset_rows": 9681,
+      "cross_tab_total": 19881,
+      "temporal_dataset_rows": 19881,
       "matches": true
     }
   },
   "marine_policy_context": "D-054 Policy B: temporal eligibility alone does not establish marine eligibility; see the spatial-grid report for current water-centre screening.",
-  "output_sha256": "6669327ec1aba406bf8aa8346dc743d1ab721a1237c0266705119881cc21479a",
+  "output_sha256": "ec75226fe9a27d3e98fa30f1cfc343012c9967371db1fa9d500b5a0f3ca8bbb4",
   "geoparquet": {
-    "rows": 9681,
+    "rows": 19881,
     "columns": 514,
     "geoparquet_version": "1.1.0",
     "compression": [

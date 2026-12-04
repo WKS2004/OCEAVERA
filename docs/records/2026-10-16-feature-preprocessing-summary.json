@@ -1,8 +1,8 @@
 {
   "status": "prepared candidates and UNFITTED pipelines; ecological/model approval pending",
-  "generated_utc": "2026-10-16T04:45:48.520201+00:00",
+  "generated_utc": "2026-12-04T08:58:30.747664+00:00",
   "environment": {
-    "python": "3.14.8",
+    "python": "3.14.10",
     "numpy": "2.5.4",
     "pandas": "3.0.6",
     "geopandas": "1.2.0",
@@ -15,115 +15,115 @@
   },
   "input": {
     "path": "data/interim/pseudo_absence/presence_background_candidates.parquet",
-    "rows": 4706,
+    "rows": 5918,
     "columns": 527,
-    "bytes": 9412505,
+    "bytes": 11442909,
     "sha256_before_after": [
-      "234177bf3641856cdd10b425f2da957a27210f876d31092ba715a53cee7a429f",
-      "234177bf3641856cdd10b425f2da957a27210f876d31092ba715a53cee7a429f"
+      "60119f49cd9b852787bf55c72f6e806690ad8bbda51f4bf5769f29a6775d2c85",
+      "60119f49cd9b852787bf55c72f6e806690ad8bbda51f4bf5769f29a6775d2c85"
     ]
   },
   "population": {
-    "source_rows": 4706,
-    "eligible_input_rows": 3458,
-    "excluded_rows_before_eligibility": 1248,
-    "excluded_positive_rows_before_eligibility": 624,
-    "excluded_background_rows_before_eligibility": 624,
+    "source_rows": 5918,
+    "eligible_input_rows": 4314,
+    "excluded_rows_before_eligibility": 1604,
+    "excluded_positive_rows_before_eligibility": 802,
+    "excluded_background_rows_before_eligibility": 802,
     "excluded_distinct_taxa_by_label": {
-      "0": 280,
-      "1": 280
+      "0": 290,
+      "1": 290
     },
     "eligible_distinct_taxa_by_label": {
-      "0": 441,
-      "1": 441
+      "0": 448,
+      "1": 448
     },
     "ineligible_reason_counts_by_label_nonexclusive": {
       "0": {
-        "unverified_species_rank": 344,
-        "source_cell_centre_not_marine": 324,
-        "missing_core_environment": 271
+        "source_cell_centre_not_marine": 402,
+        "missing_core_environment": 353,
+        "unverified_species_rank": 442
       },
       "1": {
-        "unverified_species_rank": 344,
-        "source_cell_centre_not_marine": 324,
-        "missing_core_environment": 271
+        "source_cell_centre_not_marine": 402,
+        "missing_core_environment": 353,
+        "unverified_species_rank": 442
       }
     },
-    "eligible_source_presences": 1729,
-    "eligible_paired_backgrounds": 1729,
-    "eligible_taxa_before_deduplication": 441,
-    "positive_rows_after_taxon_cell_period_dedup": 1154,
-    "positive_repeats_omitted_from_derived_view": 575,
-    "paired_background_rows_omitted_due_to_positive_dedup": 575,
-    "repeated_taxon_cell_period_groups": 274,
-    "balanced_candidate_rows": 2308,
-    "candidate_presence_rows": 1154,
-    "candidate_background_rows": 1154,
-    "selected_taxon_keys": 441,
-    "distinct_positive_cells": 256
+    "eligible_source_presences": 2157,
+    "eligible_paired_backgrounds": 2157,
+    "eligible_taxa_before_deduplication": 448,
+    "positive_rows_after_taxon_cell_period_dedup": 1223,
+    "positive_repeats_omitted_from_derived_view": 934,
+    "paired_background_rows_omitted_due_to_positive_dedup": 934,
+    "repeated_taxon_cell_period_groups": 354,
+    "balanced_candidate_rows": 2446,
+    "candidate_presence_rows": 1223,
+    "candidate_background_rows": 1223,
+    "selected_taxon_keys": 448,
+    "distinct_positive_cells": 260
   },
   "spatial_split": {
-    "selected_seed": 20261026,
+    "selected_seed": 20261030,
     "candidate_seed_count": 30,
     "block_degrees": 0.5,
     "split_sizes": {
       "train": {
-        "rows": 1604,
-        "row_fraction": 0.6949740034662045,
-        "presence_rows": 803,
-        "background_rows": 801,
-        "distinct_grid_cells": 957,
-        "distinct_spatial_blocks": 182,
-        "taxon_keys": 423,
-        "positive_taxon_keys": 351,
-        "positive_distinct_cells": 156
+        "rows": 1737,
+        "row_fraction": 0.7101390024529844,
+        "presence_rows": 883,
+        "background_rows": 854,
+        "distinct_grid_cells": 1049,
+        "distinct_spatial_blocks": 184,
+        "taxon_keys": 426,
+        "positive_taxon_keys": 375,
+        "positive_distinct_cells": 195
       },
       "validation": {
-        "rows": 359,
-        "row_fraction": 0.15554592720970536,
-        "presence_rows": 179,
-        "background_rows": 180,
-        "distinct_grid_cells": 223,
+        "rows": 334,
+        "row_fraction": 0.13654946852003272,
+        "presence_rows": 147,
+        "background_rows": 187,
+        "distinct_grid_cells": 231,
         "distinct_spatial_blocks": 40,
-        "taxon_keys": 201,
-        "positive_taxon_keys": 137,
-        "positive_distinct_cells": 43
+        "taxon_keys": 165,
+        "positive_taxon_keys": 78,
+        "positive_distinct_cells": 44
       },
       "test": {
-        "rows": 345,
-        "row_fraction": 0.1494800693240901,
-        "presence_rows": 172,
-        "background_rows": 173,
-        "distinct_grid_cells": 230,
+        "rows": 375,
+        "row_fraction": 0.15331152902698283,
+        "presence_rows": 193,
+        "background_rows": 182,
+        "distinct_grid_cells": 203,
         "distinct_spatial_blocks": 40,
-        "taxon_keys": 168,
-        "positive_taxon_keys": 77,
-        "positive_distinct_cells": 57
+        "taxon_keys": 197,
+        "positive_taxon_keys": 119,
+        "positive_distinct_cells": 21
       }
     },
     "split_class_counts": {
       "test": {
-        "0": 173,
-        "1": 172
+        "0": 182,
+        "1": 193
       },
       "train": {
-        "0": 801,
-        "1": 803
+        "0": 854,
+        "1": 883
       },
       "validation": {
-        "0": 180,
-        "1": 179
+        "0": 187,
+        "1": 147
       }
     },
-    "positive_rows_for_taxa_unseen_in_training": 103,
-    "positive_taxon_keys_unseen_in_training": 90,
+    "positive_rows_for_taxa_unseen_in_training": 81,
+    "positive_taxon_keys_unseen_in_training": 73,
     "cross_split_cell_overlap": 0,
     "cross_split_spatial_block_overlap": 0,
     "paired_background_split_audit": {
       "verified": true,
-      "pairs": 1154,
-      "same_partition": 607,
-      "cross_partition": 547
+      "pairs": 1223,
+      "same_partition": 661,
+      "cross_partition": 562
     }
   },
   "source_quarantine_audit": {
@@ -137,7 +137,7 @@
         "analysis_periods": [
           "2020-2026"
         ],
-        "rows_checked": 2762,
+        "rows_checked": 3294,
         "nonnull_values_in_quarantine": 0,
         "reason": "Original clt_sd exceeds one despite dimensionless cloud-fraction metadata; scale/statistic unresolved."
       },
@@ -147,7 +147,7 @@
         "analysis_periods": [
           "2000-2009"
         ],
-        "rows_checked": 752,
+        "rows_checked": 756,
         "nonnull_values_in_quarantine": 0,
         "reason": "Original baseline tas payload is Celsius-like but declares Kelvin; publisher interpretation unresolved."
       },
@@ -157,7 +157,7 @@
         "analysis_periods": [
           "2010-2019"
         ],
-        "rows_checked": 1192,
+        "rows_checked": 1868,
         "nonnull_values_in_quarantine": 0,
         "reason": "Original baseline tas payload is Celsius-like but declares Kelvin; publisher interpretation unresolved."
       },
@@ -167,7 +167,7 @@
         "analysis_periods": [
           "2000-2009"
         ],
-        "rows_checked": 752,
+        "rows_checked": 756,
         "nonnull_values_in_quarantine": 0,
         "reason": "Original baseline tas payload is Celsius-like but declares Kelvin; publisher interpretation unresolved."
       },
@@ -177,7 +177,7 @@
         "analysis_periods": [
           "2010-2019"
         ],
-        "rows_checked": 1192,
+        "rows_checked": 1868,
         "nonnull_values_in_quarantine": 0,
         "reason": "Original baseline tas payload is Celsius-like but declares Kelvin; publisher interpretation unresolved."
       },
@@ -187,7 +187,7 @@
         "analysis_periods": [
           "2000-2009"
         ],
-        "rows_checked": 752,
+        "rows_checked": 756,
         "nonnull_values_in_quarantine": 0,
         "reason": "Original baseline tas payload is Celsius-like but declares Kelvin; publisher interpretation unresolved."
       },
@@ -197,7 +197,7 @@
         "analysis_periods": [
           "2010-2019"
         ],
-        "rows_checked": 1192,
+        "rows_checked": 1868,
         "nonnull_values_in_quarantine": 0,
         "reason": "Original baseline tas payload is Celsius-like but declares Kelvin; publisher interpretation unresolved."
       },
@@ -207,7 +207,7 @@
         "analysis_periods": [
           "2000-2009"
         ],
-        "rows_checked": 752,
+        "rows_checked": 756,
         "nonnull_values_in_quarantine": 0,
         "reason": "Original baseline tas payload is Celsius-like but declares Kelvin; publisher interpretation unresolved."
       },
@@ -217,7 +217,7 @@
         "analysis_periods": [
           "2010-2019"
         ],
-        "rows_checked": 1192,
+        "rows_checked": 1868,
         "nonnull_values_in_quarantine": 0,
         "reason": "Original baseline tas payload is Celsius-like but declares Kelvin; publisher interpretation unresolved."
       },
@@ -227,7 +227,7 @@
         "analysis_periods": [
           "2000-2009"
         ],
-        "rows_checked": 752,
+        "rows_checked": 756,
         "nonnull_values_in_quarantine": 0,
         "reason": "Original baseline tas payload is Celsius-like but declares Kelvin; publisher interpretation unresolved."
       },
@@ -237,7 +237,7 @@
         "analysis_periods": [
           "2010-2019"
         ],
-        "rows_checked": 1192,
+        "rows_checked": 1868,
         "nonnull_values_in_quarantine": 0,
         "reason": "Original baseline tas payload is Celsius-like but declares Kelvin; publisher interpretation unresolved."
       },
@@ -247,7 +247,7 @@
         "analysis_periods": [
           "2000-2009"
         ],
-        "rows_checked": 752,
+        "rows_checked": 756,
         "nonnull_values_in_quarantine": 0,
         "reason": "Original tas_range equals max-minus-min minus 273.15; range offset is scientifically unresolved."
       },
@@ -257,7 +257,7 @@
         "analysis_periods": [
           "2010-2019"
         ],
-        "rows_checked": 1192,
+        "rows_checked": 1868,
         "nonnull_values_in_quarantine": 0,
         "reason": "Original tas_range equals max-minus-min minus 273.15; range offset is scientifically unresolved."
       },
@@ -267,7 +267,7 @@
         "analysis_periods": [
           "2020-2026"
         ],
-        "rows_checked": 2762,
+        "rows_checked": 3294,
         "nonnull_values_in_quarantine": 0,
         "reason": "Original tas_range equals max-minus-min minus 273.15; range offset is scientifically unresolved."
       }
@@ -424,108 +424,108 @@
   },
   "candidate_feature_quality": {
     "bio_oracle__thetao_mean__depthsurf": {
-      "rows": 2308,
+      "rows": 2446,
       "missing": 0,
-      "finite_nonmissing": 2308,
+      "finite_nonmissing": 2446,
       "zero_values": 0,
-      "minimum": 27.555834509517588,
+      "minimum": 27.967383973958672,
       "maximum": 29.602479963979434
     },
     "bio_oracle__so_mean__depthsurf": {
-      "rows": 2308,
+      "rows": 2446,
       "missing": 0,
-      "finite_nonmissing": 2308,
+      "finite_nonmissing": 2446,
       "zero_values": 0,
-      "minimum": 32.53213697983999,
-      "maximum": 34.81164573925927
+      "minimum": 32.696256080238925,
+      "maximum": 34.80220441578142
     },
     "bio_oracle__o2_mean__depthsurf": {
-      "rows": 2308,
+      "rows": 2446,
       "missing": 0,
-      "finite_nonmissing": 2308,
+      "finite_nonmissing": 2446,
       "zero_values": 0,
-      "minimum": 198.2112911199182,
-      "maximum": 204.13532744303834
+      "minimum": 198.2143090620602,
+      "maximum": 203.95800544693324
     },
     "bio_oracle__chl_mean__depthsurf": {
-      "rows": 2308,
+      "rows": 2446,
       "missing": 0,
-      "finite_nonmissing": 2308,
+      "finite_nonmissing": 2446,
       "zero_values": 0,
-      "minimum": 0.11044956397865428,
-      "maximum": 0.9876996713886851
+      "minimum": 0.10996111292601948,
+      "maximum": 1.0237699765305524
     },
     "bio_oracle__ph_mean__depthsurf": {
-      "rows": 2308,
+      "rows": 2446,
       "missing": 0,
-      "finite_nonmissing": 2308,
+      "finite_nonmissing": 2446,
       "zero_values": 0,
-      "minimum": 8.008260405084942,
+      "minimum": 8.00804588394445,
       "maximum": 8.065124749592488
     },
     "bio_oracle__bathymetry_mean__benthic": {
-      "rows": 2308,
+      "rows": 2446,
       "missing": 0,
-      "finite_nonmissing": 2308,
-      "zero_values": 30,
-      "minimum": -4410.388671875,
+      "finite_nonmissing": 2446,
+      "zero_values": 34,
+      "minimum": -4422.1943359375,
       "maximum": 0.0
     },
     "eng_water_depth_m": {
-      "rows": 2308,
+      "rows": 2446,
       "missing": 0,
-      "finite_nonmissing": 2308,
-      "zero_values": 30,
+      "finite_nonmissing": 2446,
+      "zero_values": 34,
       "minimum": -0.0,
-      "maximum": 4410.388671875
+      "maximum": 4422.1943359375
     },
     "eng_log1p_water_depth": {
-      "rows": 2308,
+      "rows": 2446,
       "missing": 0,
-      "finite_nonmissing": 2308,
-      "zero_values": 30,
+      "finite_nonmissing": 2446,
+      "zero_values": 34,
       "minimum": -0.0,
-      "maximum": 8.391944810454575
+      "maximum": 8.394617414487884
     },
     "eng_temperature_salinity_interaction": {
-      "rows": 2308,
+      "rows": 2446,
       "missing": 0,
-      "finite_nonmissing": 2308,
+      "finite_nonmissing": 2446,
       "zero_values": 0,
-      "minimum": 934.8561804654713,
-      "maximum": 1019.8322516718964
+      "minimum": 940.9620043133402,
+      "maximum": 1019.8100483272459
     },
     "bio_oracle__no3_mean__depthsurf": {
-      "rows": 2308,
+      "rows": 2446,
       "missing": 0,
-      "finite_nonmissing": 2308,
+      "finite_nonmissing": 2446,
       "zero_values": 0,
-      "minimum": 0.0033328266623189433,
-      "maximum": 1.1154235671051138
+      "minimum": 0.0033032540781063277,
+      "maximum": 1.08259739137853
     },
     "bio_oracle__po4_mean__depthsurf": {
-      "rows": 2308,
+      "rows": 2446,
       "missing": 0,
-      "finite_nonmissing": 2308,
+      "finite_nonmissing": 2446,
       "zero_values": 0,
-      "minimum": 0.00737181385808847,
-      "maximum": 0.21199668840494046
+      "minimum": 0.007373681766370072,
+      "maximum": 0.19729499745520224
     },
     "bio_oracle__slope__benthic": {
-      "rows": 2308,
+      "rows": 2446,
       "missing": 0,
-      "finite_nonmissing": 2308,
+      "finite_nonmissing": 2446,
       "zero_values": 0,
-      "minimum": 0.002144859064946179,
-      "maximum": 11.22557670685472
+      "minimum": 0.0015107116882988147,
+      "maximum": 12.327468431857774
     },
     "bio_oracle__mlotst_mean__depthsurf": {
-      "rows": 2308,
+      "rows": 2446,
       "missing": 0,
-      "finite_nonmissing": 2308,
+      "finite_nonmissing": 2446,
       "zero_values": 0,
       "minimum": 6.843409327364079,
-      "maximum": 24.603948632032335
+      "maximum": 24.844009804922777
     }
   },
   "unfitted_transformers": {
@@ -555,15 +555,15 @@
     }
   },
   "taxon_support": {
-    "taxa": 441,
-    "taxa_with_provisional_support_in_all_splits": 10
+    "taxa": 448,
+    "taxa_with_provisional_support_in_all_splits": 13
   },
   "output": {
     "path": "data/interim/model_preparation/ml_candidates.parquet",
-    "rows": 2308,
+    "rows": 2446,
     "columns": 26,
-    "bytes": 250215,
-    "sha256": "a7fceef9b925eda28bfc6ca9d3e00ddbe9a554aca2617ee31b1dfe0e3c47c148",
+    "bytes": 262740,
+    "sha256": "f67130a87239cd7b23124d16b02130492238a548909b3121291cb97449dd691d",
     "crs": "{\"$schema\": \"https://proj.org/schemas/v0.7/projjson.schema.json\", \"type\": \"GeographicCRS\", \"name\": \"WGS 84\", \"datum_ensemble\": {\"name\": \"World Geodetic System 1984 ensemble\", \"members\": [{\"name\": \"World Geodetic System 1984 (Transit)\"}, {\"name\": \"World Geodetic System 1984 (G730)\"}, {\"name\": \"World Geodetic System 1984 (G873)\"}, {\"name\": \"World Geodetic System 1984 (G1150)\"}, {\"name\": \"World Geodetic System 1984 (G1674)\"}, {\"name\": \"World Geodetic System 1984 (G1762)\"}, {\"name\": \"World Geodetic System 1984 (G2139)\"}, {\"name\": \"World Geodetic System 1984 (G2296)\"}], \"ellipsoid\": {\"name\": \"WGS 84\", \"semi_major_axis\": 6378137, \"inverse_flattening\": 298.257223563}, \"accuracy\": \"2.0\", \"id\": {\"authority\": \"EPSG\", \"code\": 6326}}, \"coordinate_system\": {\"subtype\": \"ellipsoidal\", \"axis\": [{\"name\": \"Geodetic latitude\", \"abbreviation\": \"Lat\", \"direction\": \"north\", \"unit\": \"degree\"}, {\"name\": \"Geodetic longitude\", \"abbreviation\": \"Lon\", \"direction\": \"east\", \"unit\": \"degree\"}]}, \"scope\": \"Horizontal component of 3D system.\", \"area\": \"World.\", \"bbox\": {\"south_latitude\": -90, \"west_longitude\": -180, \"north_latitude\": 90, \"east_longitude\": 180}, \"id\": {\"authority\": \"EPSG\", \"code\": 4326}}",
     "geometry_types": [
       "Point"
