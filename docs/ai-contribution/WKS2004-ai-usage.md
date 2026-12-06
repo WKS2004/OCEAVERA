@@ -221,3 +221,96 @@ GitHub account: `WKS2004`. Identity follows the [canonical mapping](../project/a
   ```text
   git diff --check
   ```
+
+
+## 2026-10-16 — Candidate model development, validation and evaluation
+
+- **Date/time or time range:** 16 October 2026, 11:42 Asia/Colombo (UTC+05:30); activity timestamp, not a measured duration.
+- **GitHub Username:** WKS2004
+- **Team Member Name:** Wanshaja Sooriyabandara
+- **Agent Name:** Codex
+- **Tool/App:** Codex desktop; PowerShell; Ubuntu_New WSL; Python 3.14.8 in the existing OCEAVERA environment; Jupyter/nbclient; Git.
+- **AI Model:** GPT-6 family; exact serving identifier unavailable.
+- **Summary of the user's request:** Implement the model-development stage; assign candidate-model training to Adithya and Wanshaja, baseline models to Sanuda and Ushan, and validation/evaluation to Wanshaja.
+- **Summary of what the AI Agent did:** Implemented candidate model pipelines and the validation/evaluation workflow: select by train-supported-taxon validation ROC-AUC, lock the selected configuration, evaluate the held-out test once, and report pooled, support-limited taxon, period, depth and spatial-block bootstrap diagnostics. Added an independent depth-only control and evaluation caveats. This entry records the user's allocation; it does not claim separate human-authored code or account authentication.
+- **AI output accepted/changed/rejected:** The evaluation code, reports, saved predictions and Notebook 09 are retained for review. The user's role allocation is recorded; human review, scientific approval and deployment acceptance remain pending. No commit or publication is claimed.
+- **Verification/evidence:** The validation winner was domain-expanded calibrated RBF SVM (train-known validation ROC-AUC 0.9548). After locking it, the single overall test evaluation gave ROC-AUC 0.9781 on 345 rows; the depth-only control gave ROC-AUC 0.9281. Metrics and limitations are recorded in [D-059](../records/2026-10-16-decision-model-development.md) and the [comparison report](../records/2026-10-16-model-comparison-report.md). Focused model tests passed 9/9 and the full repository suite passed 61/61. Notebook 09 executed 12 Code cells with no errors and rendered ten inline figures. Compilation, dependency consistency, repository structural validation and Git whitespace checks passed; 22 protected source/data/preparation files matched their pre-run fingerprints. See [Notebook 09](../../notebooks/branch_work/09_pipeline_model_development_evaluation_comparison.ipynb). Attribution follows the user's explicit allocation and [canonical mapping](../project/ai-team-members.md); no authenticated account lookup or human scientific approval is claimed.
+
+## 2026-10-17 — Horizontal marine modelling scope documentation
+
+- **Date/time or time range:** 17 October 2026, 00:08 Asia/Colombo (UTC+05:30), contribution record timestamp.
+- **GitHub Username:** WKS2004
+- **Team Member Name:** Wanshaja Sooriyabandara
+- **Agent Name:** Codex
+- **Tool/App:** Codex desktop, repository file tools, PowerShell and WSL2.
+- **AI Model:** gpt-6.1-sol
+- **Summary of the user's request:** Document the 441-taxon scope, genuine observed presences, sampling of marine backgrounds, horizontal prediction objective and SSP245 2020 mapping. Explain the background-pair and source-quarantine findings.
+- **Summary of what the AI Agent did:** Recorded D-060 and aligned the requirements, project scope and readiness, decision register, preparation workflow, documentation index and data and source guidance. Documented the distinction between the collection rectangle and the marine boundary, the revised treatment of observed-presence rows, and the depth exclusions for final training.
+- **AI output accepted/changed/rejected:** Documentation is retained in the worktree for review. Group review of the boundary, partition and feature choices remains pending.
+- **Verification/evidence:** Cross-checked the saved pair memberships and feature quarantine record, the Marine Regions v12 boundary metadata and the Bio-ORACLE v3 oxygen catalogue. The documentation describes current working decisions and identifies unresolved inputs separately from the pilot evidence. See [D-060](../records/2026-10-17-decision-horizontal-multitaxon-preparation.md) and the [contributor mapping](../project/ai-team-members.md).
+
+## 2026-10-17 — Candidate training, validation and evaluation rerun
+
+- **Date/time or time range:** 17 October 2026, 00:36 Asia/Colombo (UTC+05:30), contribution record timestamp.
+- **GitHub Username:** WKS2004
+- **Team Member Name:** Wanshaja Sooriyabandara
+- **Agent Name:** Codex
+- **Tool/App:** Codex desktop, PowerShell and the existing OCEAVERA Conda environment in WSL2.
+- **AI Model:** gpt-6.1-sol
+- **Summary of the user's request:** Rebuild candidate training, validation, evaluation and interpretation. The user assigned Wanshaja and Adithya candidate training, and Wanshaja validation and evaluation.
+- **Summary of what the AI Agent did:** Codex trained the candidate pipelines and verified the new grouped split, locked the validation-selected boosted trees model, measured the holdout and rebuilt Notebook 09 from the saved results.
+- **AI output accepted/changed/rejected:** The new run and evidence are retained for group review. This entry records AI assistance under a user-specified run role. Individual human authorship, independent human verification and scientific acceptance are unverified.
+- **Verification/evidence:** The partitions contained 1,612 training, 350 validation and 346 holdout rows, with zero cell and pair crossover. Held-out ROC-AUC was 0.9880 (95% grouped bootstrap interval 0.9592–0.9966). Notebook 09 executed six code cells in isolated WSL2 Jupyter and verified partition and model fingerprints. See the [D-061 run report](../records/2026-10-17-model-training-and-evaluation-report.md). The role comes from the user's explicit assignment and the [canonical contributor mapping](../project/ai-team-members.md).
+
+## 2026-10-17 — Notebook 09 visualization and evaluation detail
+
+- **Date/time or time range:** 17 October 2026, 00:54 Asia/Colombo (UTC+05:30).
+- **GitHub Username:** WKS2004
+- **Team Member Name:** Wanshaja Sooriyabandara
+- **Agent Name:** Codex
+- **Tool/App:** Codex desktop, PowerShell, WSL2 Ubuntu_New, Python 3.14.8 in the existing OCEAVERA Conda environment, Jupyter/nbclient and Git.
+- **AI Model:** GPT-6 family; exact serving identifier unavailable.
+- **Summary of the user's request:** Make Notebook 09 more visual and detailed, with clearer comparisons, per-model confusion matrices and evaluation results, and an explanation of precision values close to 1.
+- **Summary of what the AI Agent did:** Expanded Notebook 09 with validation scorecards for all five saved models, fixed-threshold confusion matrices, ROC and precision–recall curves, a metric profile, a dedicated holdout confusion matrix for the locked winner, and period, taxon-support, reliability and permutation-importance views. Added metric definitions and interpretation of pooled and small-support precision. The notebook reads the existing artifacts; no model was retrained and no data file was created.
+- **AI output accepted/changed/rejected:** The revised notebook is retained in the worktree for review. Human acceptance and scientific sign-off remain unrecorded. No commit or publication is claimed.
+- **Verification/evidence:** Notebook 09 executed all 10 Code cells in order in the existing WSL2 OCEAVERA environment. Saved validation metrics matched the recomputed model scores for all five artifacts; fingerprint, partition and held-out prediction-membership checks passed. All new figures rendered, including five validation confusion matrices and the winner-only holdout matrix. Acting account attribution follows the previously confirmed WKS2004 identity and the [canonical contributor mapping](../project/ai-team-members.md); account authentication was not repeated in this task. See [Notebook 09](../../notebooks/branch_work/09_pipeline_model_development_evaluation_comparison.ipynb).
+
+
+## 2026-10-17 — Notebook 09 standalone figure layout
+
+- **Date/time or time range:** 17 October 2026, 01:05 Asia/Colombo (UTC+05:30).
+- **GitHub Username:** WKS2004
+- **Team Member Name:** Wanshaja Sooriyabandara
+- **Agent Name:** Codex
+- **Tool/App:** Codex desktop, PowerShell, WSL2 Ubuntu_New, Python 3.14.8 in the existing OCEAVERA Conda environment, Jupyter/nbclient and Git.
+- **AI Model:** GPT-6 family; exact serving identifier unavailable.
+- **Summary of the user's request:** Display each plot in Notebook 09 as its own image, while preserving multi-model overlays within comparison plots.
+- **Summary of what the AI Agent did:** Separated the five validation confusion matrices; validation ROC and precision–recall curves; classification-rate comparison; ranking/score-quality heatmap; held-out confusion matrix, ROC, precision–recall and reliability plots; and the Section 8 period and permutation-reliance plots into individual figure outputs. Increased vertical headroom on the period chart so its row and group annotations are fully visible. No training, data-processing or data-collection scripts, models, datasets or documentation were changed in this notebook update.
+- **AI output accepted/changed/rejected:** The revised notebook is retained in the worktree for review. Human acceptance and scientific sign-off remain unrecorded. No commit or publication is claimed.
+- **Verification/evidence:** All 10 notebook Code cells executed in order in the existing WSL2 OCEAVERA environment with no errors, and `nbformat.validate` passed. The requested plots render as 15 separate PNG outputs: 5 validation confusion matrices, 4 validation-comparison figures, 1 held-out confusion matrix, 3 held-out diagnostic figures and 2 Section 8 figures. Visually inspected a validation confusion matrix, held-out reliability plot and period chart; period annotations are no longer clipped. `git diff --check` passed. Acting account attribution follows the previously confirmed WKS2004 identity and [canonical contributor mapping](../project/ai-team-members.md); account authentication was not repeated in this task. See [Notebook 09](../../notebooks/branch_work/09_pipeline_model_development_evaluation_comparison.ipynb).
+
+## 2026-10-17 — Notebook 09 per-model log-loss comparison
+
+- **Date/time or time range:** 17 October 2026, 01:22 Asia/Colombo (UTC+05:30).
+- **GitHub Username:** WKS2004
+- **Team Member Name:** Wanshaja Sooriyabandara
+- **Agent Name:** Codex
+- **Tool/App:** Codex desktop, PowerShell, WSL2 Ubuntu_New, Python 3.14.8 in the existing OCEAVERA Conda environment, Jupyter/nbclient and Git.
+- **AI Model:** GPT-6 family; exact serving identifier unavailable.
+- **Summary of the user's request:** Add per-model log-loss learning curves and validation details to Notebook 09.
+- **Summary of what the AI Agent did:** Added overall-validation and train-known-taxa log-loss values to the scorecard for the five saved models. Added five standalone validation learning curves by refitting clones of the saved pipelines in memory on nested subsets from 5% to 100% of the 178 training groups, at 5% increments (20 points per model). Each subset keeps complete groups together and refits learned preprocessing; the calibrated SVM uses newly generated group-wise folds. All curves use the same 350 validation rows. The diagnostic does not use held-out rows or change the model-selection rule; saved models and datasets were not modified.
+- **AI output accepted/changed/rejected:** The revised notebook is retained in the worktree for review. Human acceptance and scientific sign-off remain unrecorded. No commit or publication is claimed.
+- **Verification/evidence:** All 11 Notebook 09 Code cells executed in order in the existing WSL2 OCEAVERA environment with no errors, and `nbformat.validate` passed. The 20 curve points for each of five models span 5% to 100% of training groups. Full-data endpoints matched saved validation log loss. At 5% (9 groups) and 100%, validation log loss was: class prior 0.6931 to 0.6931; logistic regression 0.6584 to 0.5684; random forest 0.4483 to 0.3132; boosted trees 0.6526 to 0.1468; RBF SVM 0.3709 to 0.1746. Each 5%–95% point uses five seeded nested group draws; error bars show plus/minus one standard deviation, not confidence intervals. At 5%, the selected groups averaged 104 ± 95 rows, reflecting the variable sizes and taxon composition of complete groups. The 100-row support table includes all five models and all 20 sizes. The notebook renders 20 standalone PNG figures, including five individual model learning curves, which were visually inspected. `git diff --check` passed. Acting account attribution follows the previously confirmed WKS2004 identity and [canonical contributor mapping](../project/ai-team-members.md); account authentication was not repeated in this task. See [Notebook 09](../../notebooks/branch_work/09_pipeline_model_development_evaluation_comparison.ipynb).
+
+## 2026-10-17 — Ignore generated fitted model files
+
+- **Date/time or time range:** 17 October 2026, 00:36 Asia/Colombo (UTC+05:30), contribution record timestamp.
+- **GitHub Username:** WKS2004
+- **Team Member Name:** Wanshaja Sooriyabandara
+- **Agent Name:** Codex
+- **Tool/App:** Codex desktop, PowerShell and Git.
+- **AI Model:** GPT-6 family; exact serving identifier unavailable.
+- **Summary of the user's request:** Prevent generated model binaries from being committed to GitHub by adding their filenames or patterns to .gitignore.
+- **Summary of what the AI Agent did:** Added a path-scoped ignore pattern for generated Joblib pipelines under models/oceavera/. Left the model README, training manifests, evaluation metrics and review reports visible to Git.
+- **AI output accepted/changed/rejected:** The ignore rule is retained in the worktree for review. No commit or publication was performed.
+- **Verification/evidence:** Verified the five current Joblib model files are ignored by the new rule, while models/README.md and model-development manifests/reports remain visible to Git. git diff --check passed. Attribution follows the previously confirmed WKS2004 identity and the canonical contributor mapping; account authentication was not repeated in this task.

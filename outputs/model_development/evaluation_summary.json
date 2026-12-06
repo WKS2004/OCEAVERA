@@ -1,0 +1,149 @@
+{
+  "winner": "boosted_trees",
+  "winning_model": {
+    "path": "models/oceavera/boosted_trees.joblib",
+    "sha256": "a22bd8adaee4abba4d5cc1907d73b1be0abd33470e2d52ea1f0c8beeebfd5923",
+    "bytes": 114180,
+    "role": "candidate",
+    "backend": "cpu",
+    "estimator": "HistGradientBoostingClassifier",
+    "validation": {
+      "rows": 350,
+      "roc_auc": 0.9842448979591838,
+      "average_precision": 0.9660947180634989,
+      "brier": 0.03736751710525233
+    },
+    "train_known_taxa_validation": {
+      "rows": 274,
+      "roc_auc": 0.9809526346635409,
+      "average_precision": 0.9600585554259213,
+      "brier": 0.0430239269142778
+    },
+    "fit_and_validation_seconds": 1.299
+  },
+  "training_manifest_sha256": "1df2b71907054dd235958e4220de4fee299bcec3a6f29633d866c8d1473b3586",
+  "dataset_sha256": "a7fceef9b925eda28bfc6ca9d3e00ddbe9a554aca2617ee31b1dfe0e3c47c148",
+  "split_membership_sha256": "3e3f819d481a59fbe10dec2a31dec4cd0233e615506d39029949a6f323b56fdf",
+  "threshold": 0.5,
+  "heldout_metrics": {
+    "rows": 346,
+    "presences": 173,
+    "backgrounds": 173,
+    "groups": 39,
+    "status": "Measured",
+    "roc_auc": 0.9880383574459555,
+    "average_precision": 0.9893978851772447,
+    "brier_score": 0.04240645825628635,
+    "log_loss": 0.15313424477015486,
+    "balanced_accuracy": 0.9450867052023122,
+    "accuracy": 0.9450867052023122,
+    "precision": 0.9529411764705882,
+    "recall": 0.9364161849710982,
+    "specificity": 0.953757225433526,
+    "f1": 0.9446064139941691,
+    "true_negative": 165,
+    "false_positive": 8,
+    "false_negative": 11,
+    "true_positive": 162
+  },
+  "training_supported_heldout_metrics": {
+    "rows": 236,
+    "presences": 118,
+    "backgrounds": 118,
+    "groups": 29,
+    "status": "Measured",
+    "roc_auc": 0.9901608733122667,
+    "average_precision": 0.9918065689336114,
+    "brier_score": 0.03249246819365468,
+    "log_loss": 0.1202823321764092,
+    "balanced_accuracy": 0.9533898305084746,
+    "accuracy": 0.9533898305084746,
+    "precision": 0.9652173913043478,
+    "recall": 0.940677966101695,
+    "specificity": 0.9661016949152542,
+    "f1": 0.9527896995708155,
+    "true_negative": 114,
+    "false_positive": 4,
+    "false_negative": 7,
+    "true_positive": 111
+  },
+  "bootstrap": {
+    "method": "Percentile bootstrap of paired presence-cell groups in the fixed holdout",
+    "seed": 20261017,
+    "replicates_requested": 500,
+    "replicates_valid": 500,
+    "intervals": {
+      "roc_auc": [
+        0.9591870798430217,
+        0.9965645298679252
+      ],
+      "average_precision": [
+        0.9636092647599604,
+        0.9967195356960239
+      ],
+      "brier_score": [
+        0.02150627495502512,
+        0.08843250639048635
+      ]
+    }
+  },
+  "taxon_support": {
+    "min_positive_groups_in_train_and_test": 3,
+    "taxa_in_dataset": 441,
+    "taxa_in_training": 356,
+    "taxa_in_holdout": 121,
+    "taxa_with_reported_metrics": 7,
+    "heldout_rows_for_unseen_taxa": 110
+  },
+  "scope": {
+    "model_selection": "Training manifest specifies the winner chosen using validation data",
+    "holdout": "New paired presence-cell groups within the sampled domain",
+    "target": "Observed presence versus sampled marine background",
+    "split_counts": {
+      "test": {
+        "rows": 346,
+        "presences": 173,
+        "backgrounds": 173,
+        "groups": 39
+      },
+      "train": {
+        "rows": 1612,
+        "presences": 806,
+        "backgrounds": 806,
+        "groups": 178
+      },
+      "validation": {
+        "rows": 350,
+        "presences": 175,
+        "backgrounds": 175,
+        "groups": 39
+      }
+    },
+    "dataset_point_bounds_wgs84": [
+      77.0250015258789,
+      2.575000047683716,
+      85.2249984741211,
+      11.425000190734863
+    ],
+    "interpretation": "Comparison scores describe the fixed sampling design. Geographic transfer and occurrence probability require separate evidence."
+  },
+  "files": {
+    "summary": "outputs/model_development/evaluation_summary.json",
+    "predictions": "outputs/model_development/heldout_predictions.parquet",
+    "report": "reports/model_development/evaluation.md",
+    "period_metrics": "reports/model_development/tables/heldout_by_period.csv",
+    "taxon_metrics": "reports/model_development/tables/heldout_by_taxon.csv",
+    "reliability": "reports/model_development/tables/reliability.csv",
+    "validation_importance": "reports/model_development/tables/validation_permutation_importance.csv",
+    "diagnostics": "reports/model_development/figures/heldout_diagnostics.png"
+  },
+  "output_sha256": {
+    "predictions": "16dc860cb99233c1d7e6ce36f72ecd170272df5d8d879bad50e27cf1de08cc2f",
+    "report": "4176b691e4a618926d42066bb8bc42c6dc30cc942314bcd03fc5f83a024bbf82",
+    "period_metrics": "cb9e2fb9833c77bb703686432c69325fb396ca5159f25022bf280591f7295908",
+    "taxon_metrics": "4c480563192898dfd3e139b7f01fd41cf2d0593fdf1909af7a6e82e0d9fa0d1e",
+    "reliability": "a7abcc21582e1bf1d3d31c555e009dab8ca84bfd98657d0bef2d5aa8d05f4ea0",
+    "validation_importance": "e554b02c2ebf62a04755191af6c62123c54d3d311745c5b8e86c1a26f534d9c9",
+    "diagnostics": "982d5c181abeabb6a970234dc1205386c6c5b67b3df1c4e1bb1f95bfdb7a80d2"
+  }
+}

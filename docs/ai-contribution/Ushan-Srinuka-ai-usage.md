@@ -566,3 +566,30 @@ GitHub account: `Ushan-Srinuka`. Identity follows the [canonical mapping](../pro
 - **Summary of what the AI Agent did:** Added deterministic water-depth, log-depth and temperature-by-salinity features to the separate candidate view. Kept missing bathymetry missing and preserved valid zero-depth records; reported engineered-feature null/zero counts and ranges. Added synthetic regression coverage for the formulas and null/zero semantics, and documented the transformations and their scientific limits in the Script 12 report, feature log and Notebook 08.
 - **AI output accepted/changed/rejected:** The engineered fields, tests, reports and notebook cells are retained in the worktree for review. Attribution follows the user's explicit task allocation. Human scientific review and acceptance remain pending; no commit or publication is claimed.
 - **Verification/evidence:** Script 12 ran in the OCEAVERA Python 3.14.8 environment and reported zero missing values for the three engineered predictors across 2,308 rows; each depth-derived field retained 30 valid zero-depth rows. The focused synthetic-only tests and all 52 repository tests passed. The frozen 4,706 × 527 D-056 source hash remained unchanged. See [D-058](../records/2026-10-16-decision-feature-preparation.md), the [feature-preprocessing report](../records/2026-10-16-feature-preprocessing-report.md), [summary](../records/2026-10-16-feature-preprocessing-summary.json), [synthetic tests](../../tests/test_feature_preprocessing.py) and [Notebook 08](../../notebooks/branch_work/08_pipeline_feature_selection_engineering_preprocessing.ipynb). Identity follows the [canonical mapping](../project/ai-team-members.md); no authenticated account lookup or human scientific approval is claimed.
+
+
+## 2026-10-16 — Baseline model development and shared model comparison
+
+- **Date/time or time range:** 16 October 2026, 11:42 Asia/Colombo (UTC+05:30); activity timestamp, not a measured duration.
+- **GitHub Username:** Ushan-Srinuka
+- **Team Member Name:** Ushan Srinuka
+- **Agent Name:** Codex
+- **Tool/App:** Codex desktop; PowerShell; Ubuntu_New WSL; Python 3.14.8 in the existing OCEAVERA environment; Jupyter/nbclient; Git.
+- **AI Model:** GPT-6 family; exact serving identifier unavailable.
+- **Summary of the user's request:** Implement the model-development stage and assign baseline-model AI usage jointly to Sanuda and Ushan.
+- **Summary of what the AI Agent did:** Added the Dummy prior and regularized logistic-regression baseline pipelines within Script 13's shared taxon-conditioned comparison, across the three D-058 feature hypotheses. Added baseline evidence to the validation ranking, report and Notebook 09. This entry records the user's allocation of baseline work; it does not claim separate human-authored code or account authentication.
+- **AI output accepted/changed/rejected:** The baseline implementation and comparison artefacts are retained in the worktree for review. The user's role allocation is recorded; independent human review and acceptance remain pending. No commit or publication is claimed.
+- **Verification/evidence:** The baseline pipelines were included among 15 validation-only model/feature-set fits; the test split was evaluated only after the validation winner was locked. Focused model tests passed 9/9 and the full repository suite passed 61/61. Notebook 09 executed 12 Code cells with no errors and rendered ten inline figures. Compilation, dependency consistency, repository structural validation and Git whitespace checks passed; 22 protected source/data/preparation files matched their pre-run fingerprints. See [D-059](../records/2026-10-16-decision-model-development.md), the [comparison report](../records/2026-10-16-model-comparison-report.md) and [Notebook 09](../../notebooks/branch_work/09_pipeline_model_development_evaluation_comparison.ipynb). Attribution follows the user's explicit allocation and [canonical mapping](../project/ai-team-members.md); no authenticated account lookup or human scientific approval is claimed.
+
+## 2026-10-17 — Baseline modelling rerun
+
+- **Date/time or time range:** 17 October 2026, 00:36 Asia/Colombo (UTC+05:30), contribution record timestamp.
+- **GitHub Username:** Ushan-Srinuka
+- **Team Member Name:** Ushan Srinuka
+- **Agent Name:** Codex
+- **Tool/App:** Codex desktop, PowerShell and the existing OCEAVERA Conda environment in WSL2.
+- **AI Model:** gpt-6.2-sol
+- **Summary of the user's request:** Rebuild the model stage on the accepted processed dataset. The user assigned Ushan and Sanuda the baseline work for this run.
+- **Summary of what the AI Agent did:** Codex trained the two baselines with the common model inputs and selection protocol. The logistic pipeline included train-fitted scaling and taxon encoding. The class-prior baseline provided the no-predictor reference.
+- **AI output accepted/changed/rejected:** The new run and evidence are retained for group review. This entry records AI assistance under a user-specified run role. Individual human authorship, independent human verification and scientific acceptance are unverified.
+- **Verification/evidence:** The class-prior and logistic validation ROC-AUC values on train-known taxa were 0.5000 and 0.8485. Script 13 saved a separate joblib file for each and verified sample predictions after loading the saved pipelines. See the [D-061 run report](../records/2026-10-17-model-training-and-evaluation-report.md). The role comes from the user's explicit assignment and the [canonical contributor mapping](../project/ai-team-members.md).

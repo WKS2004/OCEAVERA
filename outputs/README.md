@@ -1,6 +1,6 @@
 # Generated outputs
 
-**Current state:** no figures, maps, predictions or evaluation results.
+The current model run writes partition membership, the training manifest, the evaluation summary and held-out predictions under `outputs/model_development/`. The [D-061 report](../docs/records/2026-10-17-model-training-and-evaluation-report.md) describes the generating scripts, validation choices, model artefacts and evaluation evidence. Predictions refer to rows in the held-out sample.
 
 Future reviewed outputs must identify their generating notebook/code, dataset version, run/configuration and intended interpretation. Use descriptive filenames and link relevant results from dated `docs/records/` files under the [record conventions](../CONTRIBUTING.md#project-evidence-records). Maps should communicate the study domain, scale, coordinate context, score meaning and uncertainty.
 
